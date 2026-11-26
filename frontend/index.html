@@ -1352,6 +1352,10 @@ a.tile { line-height: normal; }
   var dispatchAccessFull = false;
   var dispatchLoaded = false;
 
+  // Feed text can carry doubled or trailing spaces ("Wires/Transformer,  W/Hazards ").
+  // Browsers collapse those in dropdowns, so the filter value would no longer match.
+  function tidy(text) { return String(text == null ? '' : text).replace(/\s+/g, ' ').trim(); }
+
   function mapIncident(raw) {
     var occurredIso = raw.occurred_at;
     if (occurredIso && occurredIso.indexOf('Z') === -1 && occurredIso.indexOf('+') === -1) {
@@ -1360,12 +1364,12 @@ a.tile { line-height: normal; }
     return {
       id: raw.incident_number || ('DC-' + raw.id),
       ts: Date.parse(occurredIso),
-      type: raw.incident_type || 'Unknown incident',
-      service: raw.service || 'Other',
-      location: raw.location || 'Location unavailable',
-      town: raw.town || 'Unknown',
-      unit: raw.unit || 'Unassigned',
-      status: raw.status || 'Active',
+      type: tidy(raw.incident_type) || 'Unknown incident',
+      service: tidy(raw.service) || 'Other',
+      location: tidy(raw.location) || 'Location unavailable',
+      town: tidy(raw.town) || 'Unknown',
+      unit: tidy(raw.unit) || 'Unassigned',
+      status: tidy(raw.status) || 'Active',
       source: 'Delco County Dispatch Feed',
       narrative: raw.narrative || 'No additional notes reported.'
     };
@@ -1450,7 +1454,7 @@ a.tile { line-height: normal; }
       var o = document.createElement('option'); o.textContent = t; o.value = t; townSel.appendChild(o);
     });
     Object.keys(types).sort().forEach(function (t) {
-      var o = document.createElement('option'); o.textContent = t; typeSel.appendChild(o);
+      var o = document.createElement('option'); o.textContent = t; o.value = t; typeSel.appendChild(o);
     });
     townSel.value = matchTownOption(currentTown); typeSel.value = currentType;
 
