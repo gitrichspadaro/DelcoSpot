@@ -17,6 +17,7 @@ import calendar
 import json
 import os
 import re
+import time
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 
@@ -46,6 +47,52 @@ def load():
         with open(_DATA, encoding="utf-8") as f:
             _loaded = json.load(f)
     return _loaded
+
+
+_ov = {"rows": {}, "at": 0.0}
+
+
+def _overrides():
+    """{town: MeetingSchedule row as a dict} from the sync job, cached for 10 minutes.
+    Any database trouble means no overrides: the page then uses the JSON file as-is."""
+    if time.time() - _ov["at"] > 600:
+        rows = {}
+        try:
+            from models import MeetingSchedule, db
+            for r in MeetingSchedule.query.all():
+                rows[r.town] = {"status": r.status, "rules": json.loads(r.rules_json) if r.rules_json else None,
+                                "at": r.refreshed_at}
+        except Exception:
+            try:
+                from models import db
+                db.session.rollback()
+            except Exception:
+                pass
+        _ov["rows"], _ov["at"] = rows, time.time()
+    return _ov["rows"]
+
+
+def effective_bodies():
+    """The JSON schedule with the sync job's findings laid over it."""
+    ov = _overrides()
+    out = []
+    for b in load()["bodies"]:
+        o = ov.get(b["town"])
+        if o:
+            b = dict(b)
+            when = o["at"].strftime("%B ") + str(o["at"].day) + o["at"].strftime(", %Y") if o.get("at") else "recently"
+            if o["status"] == "updated" and o["rules"]:
+                b.update(rules=o["rules"], status="listed", text_rules=[], skip_months=[])
+                b.pop("confirmed_through", None)
+                b["notes"] = (f"Updated automatically from the county directory on {when}. Special cases such as "
+                              f"holiday changes are not reflected.")
+            elif o["status"] == "changed":
+                b["changed"] = True
+                b["notes"] = ((b.get("notes") or "") + f" The county directory's wording for this town changed "
+                              f"(noticed {when}) and we couldn't read it automatically. The dates below follow the "
+                              f"previous schedule.").strip()
+        out.append(b)
+    return out
 
 
 def anchor(town):
@@ -113,7 +160,7 @@ def soon(today, days=SOON_DAYS):
     """Every calculated meeting in the next `days` days, soonest first."""
     until = today + timedelta(days=days)
     rows = []
-    for b in load()["bodies"]:
+    for b in effective_bodies():
         for r in b.get("rules", []):
             for d in upcoming(r, today, b.get("skip_months", ()), until=until):
                 rows.append((d, b, r))
@@ -123,6 +170,8 @@ def soon(today, days=SOON_DAYS):
 
 def _card(b, today):
     label, cls = STATUS.get(b["status"], STATUS["unverified"])
+    if b.get("changed"):
+        label, cls = "Possibly changed", "chg"
     rows = []
     for r in b.get("rules", []):
         dates = upcoming(r, today, b.get("skip_months", ()))
@@ -157,7 +206,7 @@ def _card(b, today):
 EXTRA_CSS = """<style>
 .mt{margin:0 0 28px;scroll-margin-top:12px}.mt h2{margin-bottom:2px}.sm{font-size:14px;color:var(--soft);margin:2px 0 8px}
 .note2{font-size:14px;margin:10px 0 4px}.badge{font-family:'Public Sans','Public Sans Fallback',system-ui,sans-serif;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:6px;white-space:nowrap}
-.badge.ok{background:#E3F1E6;color:#17552A}.badge.part{background:#EEF1F6;color:#34465E}.badge.no{background:#ECECEC;color:#555}
+.badge.ok{background:#E3F1E6;color:#17552A}.badge.part{background:#EEF1F6;color:#34465E}.badge.no{background:#ECECEC;color:#555}.badge.chg{background:#FBF0D6;color:#7A5200}
 .exp{font-size:12px;color:var(--soft);border:1px solid var(--border);border-radius:99px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .mt table td:first-child{width:55%}.jump{columns:3;column-gap:24px;padding-left:18px;font-size:15px}
 @media(max-width:640px){.jump{columns:2}}
@@ -167,7 +216,7 @@ EXTRA_CSS = """<style>
 def render_page(today=None):
     today = today or today_et()
     data = load()
-    bodies = sorted(data["bodies"], key=lambda b: b["town"])
+    bodies = sorted(effective_bodies(), key=lambda b: b["town"])
     soon_rows = "".join(
         f'<tr><td>{escape(_fmt(d))}{_exp(b, d)}</td><td><a href="#{anchor(b["town"])}">{escape(b["town"])}</a></td>'
         f'<td>{escape(r["label"])}</td><td>{escape(r.get("time") or "time not listed")}</td></tr>'
@@ -184,9 +233,9 @@ def render_page(today=None):
             f"own notice before you go.</p>{soon_html}"
             f'<h2>All municipalities</h2><ul class="jump">{jump}</ul>'
             f'{"".join(_card(b, today) for b in bodies)}'
-            f'<p class="note">Schedules last checked {checked.strftime("%B")} {checked.day}, {checked.year}, mainly from the '
-            f"Delaware County Planning Department's 2026 Municipal Officials Directory. Planning commission, zoning "
-            f"and school board meetings are not listed yet. This is an unofficial summary, not a legal notice.</p>")
+            f'<p class="note">Schedules were last reviewed by hand {checked.strftime("%B")} {checked.day}, {checked.year}, mainly from the '
+            f"Delaware County Planning Department's Municipal Officials Directory, and are compared with the directory "
+            f"every month. Planning commission, zoning and school board meetings are not listed yet. This is an unofficial summary, not a legal notice.</p>")
     return _page("Delaware County municipal meeting schedule · DelcoSpot",
                  "When council, commissioners and supervisors meet in all 49 Delaware County, PA municipalities, "
                  "with the next dates and links to each town.",

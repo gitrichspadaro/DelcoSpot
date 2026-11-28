@@ -144,3 +144,19 @@ class Incident(db.Model):
 
     def __repr__(self):
         return f"<Incident {self.incident_type} @ {self.town}>"
+
+
+class MeetingSchedule(db.Model):
+    """A meeting schedule the nightly/monthly sync found in the county directory
+    that differs from data/meetings.json. One row per town; absence means the
+    hand-curated rules in the JSON file apply.
+
+    status "updated": rules_json holds new rules parsed from the directory.
+    status "changed": the directory wording changed but could not be parsed, so
+                      the page keeps the old rules and flags the town."""
+    __tablename__ = "meeting_schedules"
+    town = db.Column(db.String(80), primary_key=True)
+    status = db.Column(db.String(16), nullable=False)
+    directory_text = db.Column(db.Text, nullable=False, default="")
+    rules_json = db.Column(db.Text, nullable=True)
+    refreshed_at = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
