@@ -154,7 +154,7 @@ def _page(title, description, path, body, indexable=True, current=None, extra_he
     url = f"{SITE}{path}"
     # Header links; the page you are on is left out so it doesn't link to itself.
     from travel import PUBLIC as travel_public
-    links = [("/", "Home"), ("/town/", "Towns")] + ([("/travel/", "Travel")] if travel_public else []) + [("/stats/", "Statistics")]
+    links = [("/", "Home"), ("/town/", "Towns")] + ([("/travel/", "Travel")] if travel_public else [])
     nav = " &middot; ".join(f'<a href="{h}">{t}</a>' for h, t in links if h != current)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -251,7 +251,7 @@ def town_page(slug):
             parts += ["<h2>Most common call types</h2>", _table(["Call type", "Calls"], types)]
         parts.append(f'<p class="note">Totals only: no addresses, unit numbers or call details are shown, and any '
                      f"group with fewer than {MIN_COUNT} calls is left out. Figures refresh about every 10 minutes "
-                     f'and come from the public county dispatch feed. See <a href="/stats/">countywide statistics</a>.</p>')
+                     f'and come from the public county dispatch feed.</p>')
         description = (f"{total} fire and EMS calls in {place}, PA over the last {WINDOW_DAYS} days: "
                        f"busiest hours, call types and live activity.")
     else:

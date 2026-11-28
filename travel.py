@@ -483,8 +483,7 @@ def _render_page(data):
     parts.append(f'<p class="note">Sources: SEPTA and PennDOT 511PA. Information can lag real conditions; '
                  f'check <a href="{SEPTA_ALERTS}" {EXT}>SEPTA</a> or '
                  f'<a href="{PA511}" {EXT}>511PA</a> before you travel. '
-                 f'See also <a href="/town/">fire and EMS activity by town</a> and '
-                 f'<a href="/stats/">countywide statistics</a>.</p>')
+                 f'See also <a href="/town/">fire and EMS activity by town</a>.</p>')
     import inspect
     page_kw = {"current": "/travel/",
                "extra_head": _jsonld(s["updated_at"] if s["lines"] is not None else None)}

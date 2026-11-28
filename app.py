@@ -116,7 +116,7 @@ def create_app():
             'display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px}'
             'a{color:#1D6B32;font-weight:600}</style></head><body><main>'
             '<h1>Page not found</h1><p>That page isn\'t on DelcoSpot.</p>'
-            '<p><a href="/">Go to the home page</a> &middot; <a href="/stats/">Dispatch statistics</a> '
+            '<p><a href="/">Go to the home page</a> '
             '&middot; <a href="/map/">Map</a></p></main></body></html>'
         )
         return Response(page, status=404, mimetype="text/html")
@@ -236,7 +236,6 @@ def create_app():
 
         pages = [
             ("/", _filedate("index.html"), "hourly"),
-            ("/stats/", date.today().isoformat(), "daily"),
             ("/map/", _filedate("map", "index.html"), "monthly"),
             ("/town/", date.today().isoformat(), "daily"),
         ]

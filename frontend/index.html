@@ -220,6 +220,7 @@ main { display: block; }
 .nav-link { color: rgba(255,255,255,0.82); text-decoration: none; font-weight: 500; font-size: 0.95rem; padding: 0.35rem 0.1rem; border-bottom: 2px solid transparent; }
 .nav-link:hover { color: #fff; }
 .nav-link[aria-current="page"] { color: #fff; border-bottom-color: var(--amber); }
+.members-link[hidden] { display: none !important; }
 button.btn-outline.nav-link, a.btn-outline.nav-link {
   color: var(--slate); background: var(--surface); border-bottom-color: var(--slate);
 }
@@ -604,7 +605,7 @@ a.tile { line-height: normal; }
       <a href="#" class="nav-link" data-target="news">News</a>
       <a href="#" class="nav-link" data-target="chat">Chat</a>
       <a href="/map/" class="nav-link">Map</a>
-      <a href="/stats/" class="nav-link">Stats</a>
+      <a href="/stats/" class="nav-link members-link" hidden>Stats</a>
       <!-- Hidden until real data is populated: Nightlife, Jobs, Real Estate -->
       <div class="nav-auth" id="nav-auth">
         <button class="btn btn-accent btn-sm" id="btn-login">Log in</button>
@@ -958,7 +959,7 @@ a.tile { line-height: normal; }
         <a href="#" class="nav-link" data-target="news">News</a>
         <a href="#" class="nav-link" data-target="chat">Chat</a>
         <a href="/map/" class="nav-link">Map</a>
-      <a href="/stats/" class="nav-link">Stats</a>
+      <a href="/stats/" class="nav-link members-link" hidden>Stats</a>
       <a href="/town/" class="nav-link">Towns</a>
         <!-- Hidden until real data is populated: Nightlife, Jobs, Real Estate -->
       </nav>
@@ -1367,6 +1368,7 @@ a.tile { line-height: normal; }
     var el = document.getElementById('nav-auth');
     var pitch = document.getElementById('signup-pitch');
     if (pitch) pitch.hidden = state.loggedIn && !state.isGuest;
+    Array.prototype.forEach.call(document.querySelectorAll('.members-link'), function (a) { a.hidden = !(state.loggedIn && !state.isGuest); });
     if (!state.loggedIn) {
       el.innerHTML = '<button class="btn btn-accent btn-sm" id="btn-login">Log in</button>' +
         '<button class="btn btn-accent btn-sm" id="btn-signup">Sign up</button>';

@@ -2,8 +2,8 @@
 Public dispatch statistics: aggregate counts from the incidents table.
 
 Routes:
-  GET /api/stats/dispatch   JSON aggregates (cached for 10 minutes)
-  GET /stats/              the statistics page (frontend/stats/index.html)
+  GET /api/stats/dispatch   JSON aggregates (cached for 10 minutes; registered users only)
+  GET /stats/              the statistics page (frontend/stats/index.html); registered users only
 
 Only counts leave this module. No addresses, unit IDs, narratives or
 individual incidents are returned. Any group with fewer than MIN_COUNT calls
@@ -16,6 +16,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from flask import Blueprint, Response, jsonify, send_from_directory
+from flask_login import current_user
 
 from incidents import classify_service
 from models import Incident
@@ -123,16 +124,41 @@ def cached_stats():
     return _cache["data"]
 
 
+def _gate_page():
+    """Shown to anyone who isn't signed in: a prompt, never the figures."""
+    from towns import _page  # imported here because towns.py imports this module
+    body = ("<h1>Dispatch statistics</h1>"
+            '<p class="lede">Countywide dispatch statistics are for DelcoSpot members. '
+            "It is free: log in or create an account on the home page, then come back to this page.</p>"
+            '<a class="cta" href="/">Log in or sign up</a>')
+    resp = Response(_page("Dispatch statistics for members · DelcoSpot", "Members-only dispatch statistics.",
+                          "/stats/", body, indexable=False), mimetype="text/html")
+    resp.headers["Cache-Control"] = "private, no-store"
+    resp.headers["Vary"] = "Cookie"
+    return resp
+
+
 @stats_bp.get("/api/stats/dispatch")
 def dispatch_stats():
+    # Registered accounts only; the page's own data call is made with the session cookie.
+    if not current_user.is_authenticated:
+        resp = jsonify({"error": "Log in to see dispatch statistics."})
+        resp.status_code = 401
+        resp.headers["Cache-Control"] = "private, no-store"
+        return resp
     resp = jsonify(cached_stats())
-    resp.headers["Cache-Control"] = "public, max-age=300"
+    resp.headers["Cache-Control"] = "private, no-store"
+    resp.headers["Vary"] = "Cookie"
     return resp
 
 
 @stats_bp.get("/stats/")
 def stats_page():
+    if not current_user.is_authenticated:
+        return _gate_page()
     stats_dir = os.path.join(_FRONTEND, "stats")
     response = send_from_directory(stats_dir, "index.html")
-    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["Vary"] = "Cookie"
+    response.headers["X-Robots-Tag"] = "noindex"
     return response
