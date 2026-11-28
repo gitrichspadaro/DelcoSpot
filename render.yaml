@@ -36,3 +36,16 @@ services:
     schedule: "0 12 * * *"
     buildCommand: pip install -r requirements.txt
     startCommand: python user_report.py
+
+  # Weekly signup email (weekly_report.py): total accounts, who joined in the
+  # last 7 days, and a CSV of every account. Create by hand in the Render
+  # dashboard (New -> Cron Job); this entry is documentation. 13:00 UTC on
+  # Mondays = 8am Eastern (9am in summer). Needs DATABASE_URL plus SMTP_HOST,
+  # SMTP_PORT, SMTP_USER, SMTP_PASSWORD, REPORT_FROM and REPORT_TO.
+  - type: cron
+    name: delcospot-weekly-signup-report
+    env: python
+    plan: starter
+    schedule: "0 13 * * 1"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python weekly_report.py
