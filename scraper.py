@@ -116,7 +116,7 @@ def group_pages_into_incidents(pages):
                 "incident_number": incident_number,
                 "incident_type": (page.get("nature") or "Unknown").title(),
                 "location": location,
-                "town": page.get("municipality") or "Unknown",
+                "town": _clean_town(page.get("municipality")),
                 "units": [],
                 "narrative": page.get("notes") or None,
                 "latitude": float(latitude) if latitude else None,
@@ -125,13 +125,30 @@ def group_pages_into_incidents(pages):
             }
 
         entry = grouped[incident_number]
+        # Each unit on a call is its own feed row, and the first row is not
+        # always the complete one. Fill any blank town, coordinates or address
+        # from later rows so one empty row doesn't leave the call "Unknown".
+        if not entry["town"]:
+            entry["town"] = _clean_town(page.get("municipality"))
+        if entry["latitude"] is None and latitude and longitude:
+            entry["latitude"] = float(latitude)
+            entry["longitude"] = float(longitude)
+        if entry["location"] == "Location unavailable" and location != "Location unavailable":
+            entry["location"] = location
         if unit and unit not in entry["units"]:
             entry["units"].append(unit)
 
     for entry in grouped.values():
         entry["unit"] = ", ".join(entry.pop("units")) or None
+        entry["town"] = entry["town"] or "Unknown"
 
     return grouped
+
+
+def _clean_town(value):
+    """Municipality text from the feed, or "" when it is blank or a placeholder."""
+    value = (value or "").strip()
+    return "" if value.lower() in ("unknown", "n/a", "none", "-") else value
 
 
 def upsert_incidents(grouped):
@@ -144,10 +161,15 @@ def upsert_incidents(grouped):
         if existing:
             existing.unit = fields["unit"]
             existing.narrative = fields["narrative"]
-            existing.location = fields["location"]
-            existing.town = fields["town"]
-            existing.latitude = fields["latitude"]
-            existing.longitude = fields["longitude"]
+            # Never replace something we already have with a blank: a later
+            # feed pass can arrive without the town, address or coordinates.
+            if fields["location"] != "Location unavailable" or not existing.location:
+                existing.location = fields["location"]
+            if fields["town"] != "Unknown" or not existing.town:
+                existing.town = fields["town"]
+            if fields["latitude"] is not None:
+                existing.latitude = fields["latitude"]
+                existing.longitude = fields["longitude"]
             updated += 1
         else:
             db.session.add(Incident(

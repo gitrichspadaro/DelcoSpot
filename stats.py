@@ -61,6 +61,7 @@ def build_stats(now_utc=None):
     prev7_start = now_utc - timedelta(days=14)
     last7 = prev7 = 0
     services, towns, types, hours, days = Counter(), Counter(), Counter(), Counter(), Counter()
+    unreported = 0
 
     for occurred, town, incident_type, unit in rows:
         if occurred >= last7_start:
@@ -68,8 +69,11 @@ def build_stats(now_utc=None):
         elif occurred >= prev7_start:
             prev7 += 1
         services[classify_service(incident_type, unit)] += 1
-        if town:
+        town = (town or "").strip()
+        if town and town.lower() != "unknown":
             towns[town] += 1
+        else:
+            unreported += 1
         if incident_type:
             types[pretty_type(incident_type)] += 1
         local = _to_eastern(occurred)
@@ -87,6 +91,12 @@ def build_stats(now_utc=None):
         d = (today_local - timedelta(days=back)).isoformat()
         daily.append({"date": d, "count": days.get(d, 0)})
 
+    # Calls with no municipality in the feed are not a town. Show them as one
+    # clearly labelled line at the bottom instead of ranking them as a town.
+    by_town = _visible(towns)[:TOP_N]
+    if unreported >= MIN_COUNT:
+        by_town.append({"name": "Town not reported", "count": unreported})
+
     return {
         "generated_at": now_utc.isoformat(timespec="seconds") + "Z",
         "window_days": WINDOW_DAYS,
@@ -98,7 +108,7 @@ def build_stats(now_utc=None):
             "last_30_days": len(rows),
         },
         "by_service": _visible(services),
-        "by_town": _visible(towns)[:TOP_N],
+        "by_town": by_town,
         "by_incident_type": _visible(types)[:TOP_N],
         "by_hour_eastern": [{"hour": h, "count": hours.get(h, 0)} for h in range(24)],
         "daily": daily,
