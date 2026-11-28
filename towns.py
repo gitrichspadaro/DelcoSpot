@@ -104,7 +104,7 @@ def _visible(counter, limit=None):
 
 CSS = """
 :root{--paper:#FAF8F4;--surface:#fff;--ink:#26302B;--soft:#5A645E;--border:#E4DFD5;--green:#1D6B32}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Public Sans',system-ui,sans-serif;line-height:1.55}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Public Sans', 'Public Sans Fallback',system-ui,sans-serif;line-height:1.55}
 a{color:var(--green)}header{background:var(--surface);border-bottom:1px solid var(--border)}
 .wrap{max-width:900px;margin:0 auto;padding:0 20px}.top{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px;flex-wrap:wrap}
 .brand{font-family:'Source Serif 4',Georgia,serif;font-weight:700;font-size:22px;color:var(--ink);text-decoration:none}
@@ -140,7 +140,7 @@ def _page(title, description, path, body, indexable=True, current=None, extra_he
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{escape(title)}">
 <meta name="twitter:description" content="{escape(description)}"><meta name="twitter:image" content="{SITE}/og.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Source+Serif+4:wght@700&display=swap">
+<link rel="preload" href="/assets/fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/fonts.css">
 {extra_head}<style>{CSS}</style></head><body>
 <header><div class="wrap top"><a class="brand" href="/">DelcoSpot</a>
 <nav>{nav}</nav></div></header>

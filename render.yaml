@@ -4,7 +4,10 @@ services:
     env: python
     plan: starter
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app
+    # Two worker processes with four threads each, so one slow request (a
+    # feed lookup, a big query) no longer makes every other visitor wait.
+    # Requests are still cut off after 30 seconds.
+    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 30
     healthCheckPath: /healthz
 
   # Runs scraper.py on a schedule to keep the incidents table fresh with

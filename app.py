@@ -181,6 +181,22 @@ def create_app():
     for _name in asset_files:
         app.add_url_rule(f"/{_name}", endpoint=f"asset_{_name}", view_func=lambda n=_name: _asset(n))
 
+    # Self-hosted fonts: one stylesheet plus the two font files it points at.
+    # The font files never change, so browsers may keep them for a year.
+    @app.get("/assets/fonts.css")
+    def fonts_css():
+        response = send_from_directory(assets_dir, "fonts.css")
+        response.headers["Cache-Control"] = "public, max-age=604800"
+        return response
+
+    @app.get("/assets/fonts/<name>")
+    def font_file(name):
+        if not name.endswith(".woff2"):
+            return Response("Not found", status=404)
+        response = send_from_directory(os.path.join(assets_dir, "fonts"), name)
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
     @app.get("/map/data/<path:filename>")
     def map_data(filename):
         return send_from_directory(os.path.join(map_dir, "data"), filename)
