@@ -1,25 +1,29 @@
 """
-Public meetings page: when local governing bodies meet.
+Public meetings page: when each Delaware County municipality's governing
+body meets.
 
 Routes:
-  GET /meetings/   upcoming dates for each tracked body
+  GET /meetings/   upcoming dates for all 49 municipalities
 
-The schedule lives in data/meetings.json and is edited by hand. Each body has
-recurring rules (for example "2nd Monday"); this module turns them into the
-next few calendar dates. Nothing here is guessed: a body whose pattern could
-not be confirmed carries a status of "partial" or "unverified" and says so on
-the page. Dates after a body's `confirmed_through` are labelled "expected".
+The schedule lives in data/meetings.json and is edited by hand (re-check it
+each January against the county's Municipal Officials Directory and the
+towns' own notices). Each body has recurring rules such as "2nd Monday";
+this module turns them into calendar dates. Nothing is guessed: dates from a
+general pattern are labelled "expected", and only a body whose own published
+schedule was checked (status "confirmed", up to `confirmed_through`) shows
+dates without that label.
 """
 import calendar
 import json
 import os
+import re
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 
 from flask import Blueprint, Response
 
 from stats import _to_eastern
-from towns import _page, SITE
+from towns import _page
 
 meetings_bp = Blueprint("meetings", __name__)
 
@@ -28,10 +32,11 @@ _loaded = None
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 ORDINALS = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th"}
 STATUS = {
-    "confirmed": ("Confirmed", "ok"),
-    "partial": ("Partly confirmed", "part"),
+    "confirmed": ("Checked against the town's 2026 schedule", "ok"),
+    "listed": ("County directory", "part"),
     "unverified": ("Not verified", "no"),
 }
+SOON_DAYS = 7
 
 
 def load():
@@ -40,6 +45,14 @@ def load():
         with open(_DATA, encoding="utf-8") as f:
             _loaded = json.load(f)
     return _loaded
+
+
+def anchor(town):
+    return re.sub(r"[^a-z0-9]+", "-", town.lower()).strip("-")
+
+
+def town_names():
+    return {b["town"] for b in load()["bodies"]}
 
 
 def nth_weekday(year, month, nth, weekday):
@@ -51,29 +64,31 @@ def nth_weekday(year, month, nth, weekday):
     return date(year, month, day)
 
 
-def upcoming(rule, today, skip_months=(), count=2, months_ahead=14):
+def upcoming(rule, today, skip_months=(), count=2, months_ahead=14, until=None):
+    """The next `count` dates for a rule from `today` on (or all up to `until`)."""
     out = []
     y, m = today.year, today.month
     for _ in range(months_ahead):
         if m not in skip_months:
-            d = nth_weekday(y, m, rule["nth"], rule["weekday"])
+            nth = int(rule.get("month_nth", {}).get(str(m), rule["nth"]))
+            d = nth_weekday(y, m, nth, rule["weekday"])
             if d is not None:
                 d += timedelta(days=rule.get("offset_days", 0))
-                if d >= today:
+                if d >= today and (until is None or d <= until):
                     out.append(d)
         m += 1
         if m > 12:
             y, m = y + 1, 1
-        if len(out) >= count:
+        if until is None and len(out) >= count:
             break
-    return sorted(out)[:count]
+    out.sort()
+    return out if until else out[:count]
 
 
 def rule_pattern(rule):
-    s = f"{ORDINALS[rule['nth']]} {WEEKDAYS[rule['weekday']]} of the month"
-    if rule.get("offset_days") == -6:
-        s = f"The Thursday before the {s.replace(' of the month', '')}"
-    return s
+    if rule.get("pattern"):
+        return rule["pattern"]
+    return f"{ORDINALS[rule['nth']]} {WEEKDAYS[rule['weekday']]} of the month"
 
 
 def _fmt(d):
@@ -84,56 +99,96 @@ def today_et():
     return _to_eastern(datetime.now(timezone.utc)).date()
 
 
+def _confirmed(b, d):
+    through = b.get("confirmed_through")
+    return b.get("status") == "confirmed" and (through is None or d <= date.fromisoformat(through))
+
+
+def _exp(b, d):
+    return "" if _confirmed(b, d) else ' <span class="exp">expected</span>'
+
+
+def soon(today, days=SOON_DAYS):
+    """Every calculated meeting in the next `days` days, soonest first."""
+    until = today + timedelta(days=days)
+    rows = []
+    for b in load()["bodies"]:
+        for r in b.get("rules", []):
+            for d in upcoming(r, today, b.get("skip_months", ()), until=until):
+                rows.append((d, b, r))
+    rows.sort(key=lambda x: (x[0], x[1]["town"]))
+    return rows
+
+
 def _card(b, today):
     label, cls = STATUS.get(b["status"], STATUS["unverified"])
-    through = date.fromisoformat(b["confirmed_through"]) if b.get("confirmed_through") else None
     rows = []
     for r in b.get("rules", []):
         dates = upcoming(r, today, b.get("skip_months", ()))
-        cells = []
-        for d in dates:
-            tag = "" if (through and d <= through) else ' <span class="exp">expected</span>'
-            cells.append(f"{escape(_fmt(d))}{tag}")
-        when = "<br>".join(cells) if cells else "Check the source for dates"
-        time = r.get("time") or "Time not confirmed"
+        when = "<br>".join(f"{escape(_fmt(d))}{_exp(b, d)}" for d in dates) or "Check with the town"
+        time = r.get("time") or "time not listed"
         rows.append(f"<tr><td><strong>{escape(r['label'])}</strong><br><span class='sm'>"
                     f"{escape(rule_pattern(r))} &middot; {escape(time)}</span></td><td>{when}</td></tr>")
     for t in b.get("text_rules", []):
-        rows.append(f"<tr><td colspan='2'>{escape(t)}</td></tr>")
+        rows.append(f"<tr><td colspan='2'>{escape(t)} <span class='sm'>(no dates calculated)</span></td></tr>")
     table = f"<table><tbody>{''.join(rows)}</tbody></table>" if rows else ""
-    where = f"<p class='sm'>Where: {escape(b['location'])}</p>" if b.get("location") else ""
-    if b.get("source_url"):
-        src = f'<a href="{escape(b["source_url"])}" rel="noopener">{escape(b["source_label"])}</a>'
-    else:
-        src = escape(b["source_label"])
-    return (f'<section class="mt"><h2>{escape(b["town"])} <span class="badge {cls}">{label}</span></h2>'
-            f'<p class="sm">{escape(b["body"])}</p>{table}{where}'
-            f'<p class="note2">{escape(b["notes"])}</p>'
-            f'<p class="sm">Source: {src}</p></section>')
+    info = []
+    if b.get("location"):
+        info.append(f"Where: {escape(b['location'])}")
+    elif b.get("address"):
+        info.append(f"Municipal office: {escape(b['address'])}")
+    links = []
+    if b.get("meetings_url"):
+        links.append(f'<a href="{escape(b["meetings_url"])}" rel="noopener">Agendas and notices</a>')
+    if b.get("website"):
+        links.append(f'<a href="{escape(b["website"])}" rel="noopener">Town website</a>')
+    src = (f'<a href="{escape(b["source_url"])}" rel="noopener">{escape(b["source_label"])}</a>'
+           if b.get("source_url") else escape(b["source_label"]))
+    links.append(f"Source: {src}")
+    notes = f'<p class="note2">{escape(b["notes"])}</p>' if b.get("notes") else ""
+    return (f'<section class="mt" id="{anchor(b["town"])}"><h2>{escape(b["town"])} '
+            f'<span class="badge {cls}">{label}</span></h2>'
+            f'<p class="sm">{escape(b["body"])}</p>{table}'
+            f'{"".join(f"<p class=sm>{i}</p>" for i in info)}{notes}'
+            f'<p class="sm">{" &middot; ".join(links)}</p></section>')
 
 
 EXTRA_CSS = """<style>
-.mt{margin:0 0 26px}.mt h2{margin-bottom:2px}.sm{font-size:14px;color:var(--soft);margin:2px 0 8px}
-.note2{font-size:14px;margin:10px 0 4px}.badge{font-family:'Public Sans','Public Sans Fallback',system-ui,sans-serif;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:6px}
-.badge.ok{background:#E3F1E6;color:#17552A}.badge.part{background:#FBF0D6;color:#7A5200}.badge.no{background:#ECECEC;color:#555}
-.exp{font-size:12px;color:var(--soft);border:1px solid var(--border);border-radius:99px;padding:0 6px;margin-left:4px}
-.mt table td:first-child{width:55%}
+.mt{margin:0 0 28px;scroll-margin-top:12px}.mt h2{margin-bottom:2px}.sm{font-size:14px;color:var(--soft);margin:2px 0 8px}
+.note2{font-size:14px;margin:10px 0 4px}.badge{font-family:'Public Sans','Public Sans Fallback',system-ui,sans-serif;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:6px;white-space:nowrap}
+.badge.ok{background:#E3F1E6;color:#17552A}.badge.part{background:#EEF1F6;color:#34465E}.badge.no{background:#ECECEC;color:#555}
+.exp{font-size:12px;color:var(--soft);border:1px solid var(--border);border-radius:99px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.mt table td:first-child{width:55%}.jump{columns:3;column-gap:24px;padding-left:18px;font-size:15px}
+@media(max-width:640px){.jump{columns:2}}
 </style>"""
 
 
 def render_page(today=None):
     today = today or today_et()
     data = load()
-    cards = "".join(_card(b, today) for b in data["bodies"])
+    bodies = sorted(data["bodies"], key=lambda b: b["town"])
+    soon_rows = "".join(
+        f'<tr><td>{escape(_fmt(d))}{_exp(b, d)}</td><td><a href="#{anchor(b["town"])}">{escape(b["town"])}</a></td>'
+        f'<td>{escape(r["label"])}</td><td>{escape(r.get("time") or "time not listed")}</td></tr>'
+        for d, b, r in soon(today))
+    soon_html = (f"<h2>In the next {SOON_DAYS} days</h2><table><thead><tr><th>Date</th><th>Town</th>"
+                 f"<th>Meeting</th><th>Time</th></tr></thead><tbody>{soon_rows}</tbody></table>"
+                 if soon_rows else "")
+    jump = "".join(f'<li><a href="#{anchor(b["town"])}">{escape(b["town"])}</a></li>' for b in bodies)
+    checked = date.fromisoformat(data["checked"])
     body = (f"<h1>Local government meetings</h1>"
-            f'<p class="lede">When the governing boards of some of Delaware County\'s busiest towns meet. '
-            f"Dates are worked out from each body's published schedule. Meetings are sometimes moved or "
-            f"cancelled, so confirm with the municipality before you go.</p>{cards}"
-            f'<p class="note">Last checked {escape(date.fromisoformat(data["checked"]).strftime("%B %d, %Y").replace(" 0", " "))}. '
-            f"Not every town is listed yet. This is an unofficial summary and not a legal notice.</p>")
-    return _page("Delaware County township meeting schedule · DelcoSpot",
-                 "When township councils and boards of commissioners meet in Upper Darby, Haverford, Chester, "
-                 "Ridley, Concord, Marple and Prospect Park, with the next dates and sources.",
+            f'<p class="lede">When the governing board of each of Delaware County\'s 49 municipalities meets. '
+            f"Dates are worked out from each town's regular schedule, so a date marked "
+            f"<em>expected</em> follows the usual pattern and may be moved or cancelled. Check the town's "
+            f"own notice before you go.</p>{soon_html}"
+            f'<h2>All municipalities</h2><ul class="jump">{jump}</ul>'
+            f'{"".join(_card(b, today) for b in bodies)}'
+            f'<p class="note">Schedules last checked {checked.strftime("%B")} {checked.day}, {checked.year}, mainly from the '
+            f"Delaware County Planning Department's 2026 Municipal Officials Directory. Planning commission, zoning "
+            f"and school board meetings are not listed yet. This is an unofficial summary, not a legal notice.</p>")
+    return _page("Delaware County municipal meeting schedule · DelcoSpot",
+                 "When council, commissioners and supervisors meet in all 49 Delaware County, PA municipalities, "
+                 "with the next dates and links to each town.",
                  "/meetings/", body, current="/meetings/", extra_head=EXTRA_CSS)
 
 

@@ -212,6 +212,18 @@ def town_index():
     return resp
 
 
+def _meetings_link(name):
+    """A link to the town's entry on /meetings/, or "" if it has none."""
+    from meetings import anchor, town_names
+    try:
+        if name in town_names():
+            return (f'<p class="note">When {escape(name)} officials meet: '
+                    f'<a href="/meetings/#{anchor(name)}">meeting schedule</a>.</p>')
+    except Exception:
+        pass
+    return ""
+
+
 @towns_bp.get("/town/<slug>/")
 def town_page(slug):
     t = cached_towns().get(slug)
@@ -238,7 +250,8 @@ def town_page(slug):
                  f"<h1>{escape(heading)} fire and EMS activity</h1>", f'<p class="lede">{escape(lede)}</p>',
                  *( [f'<p class="note">{escape(name)} is not in Delaware County. These are calls there that '
                      f'Delaware County units answered, so they are only part of its activity.</p>'] if county else [] ),
-                 f'<a class="cta" href="{escape(board)}">See live activity in {escape(name)}</a>']
+                 f'<a class="cta" href="{escape(board)}">See live activity in {escape(name)}</a>',
+                 _meetings_link(name)]
         svc = _visible(t["services"])
         if svc:
             parts += ["<h2>By service</h2>", _table(["Service", "Calls"], svc)]

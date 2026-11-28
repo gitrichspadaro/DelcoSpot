@@ -1,95 +1,1082 @@
 {
-  "checked": "2026-11-27",
-  "bodies": [
+ "checked": "2026-11-28",
+ "bodies": [
+  {
+   "town": "Aldan Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
     {
-      "town": "Upper Darby Township",
-      "body": "Township Council",
-      "status": "partial",
-      "location": "100 Garrett Road, Upper Darby",
-      "rules": [
-        {"label": "Committee meeting", "nth": 1, "weekday": 2, "time": "7:00 PM"},
-        {"label": "Council meeting", "nth": 3, "weekday": 2, "time": null}
-      ],
-      "notes": "Pattern taken from 2026 meeting dates (committee on the 1st Wednesday, council on the 3rd). The council meeting start time was not confirmed, and the first half hour is public comment under the Township charter.",
-      "source_label": "Township charter and published 2026 meeting dates",
-      "source_url": null
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 2,
+     "time": null
     },
     {
-      "town": "Haverford Township",
-      "body": "Board of Commissioners",
-      "status": "confirmed",
-      "location": "Municipal Services Building, 1014 Darby Rd., Havertown",
-      "confirmed_through": "2026-12-31",
-      "rules": [
-        {"label": "Work session", "nth": 1, "weekday": 0, "time": "7:00 PM"},
-        {"label": "Regular meeting", "nth": 2, "weekday": 0, "time": "7:00 PM"}
-      ],
-      "notes": "From the Board's 2026 meeting resolution. The December 14 meeting is the final budget and regular meeting. Dates after 2026 are the usual pattern, since the 2027 resolution is not out yet.",
-      "source_label": "Haverford Township 2026 meeting resolution",
-      "source_url": "https://www.havtwp.org/Document_Library/Resolutions/Boards_&_Commissions_Meeting_Resolution.pdf"
-    },
-    {
-      "town": "Chester City",
-      "body": "City Council",
-      "status": "partial",
-      "location": "One Fourth Street, Chester",
-      "rules": [],
-      "text_rules": [
-        "Council meets Wednesdays at 10:00 AM",
-        "Deliberative sessions are held Mondays at 2:00 PM"
-      ],
-      "notes": "Which Wednesdays and Mondays are meeting days was not confirmed, so no dates are calculated. Check the city's published schedule before you go.",
-      "source_label": "City of Chester meeting notices",
-      "source_url": null
-    },
-    {
-      "town": "Ridley Township",
-      "body": "Board of Commissioners",
-      "status": "confirmed",
-      "location": "Garling Hall, 100 E. MacDade Blvd., Folsom",
-      "skip_months": [11, 12],
-      "rules": [
-        {"label": "Public forum, then regular meeting", "nth": 4, "weekday": 2, "time": "6:00 PM"},
-        {"label": "Workshop (the Thursday before)", "nth": 4, "weekday": 2, "offset_days": -6, "time": "6:00 PM"}
-      ],
-      "notes": "The public forum opens at 6:00 PM and the regular meeting follows right after. November and December meetings are normally moved earlier for the holidays, so those dates are not calculated.",
-      "source_label": "Ridley Township agenda and minutes",
-      "source_url": "https://www.ridleytwp.org/agenda-and-minutes"
-    },
-    {
-      "town": "Concord Township",
-      "body": "Township Council",
-      "status": "partial",
-      "location": null,
-      "rules": [
-        {"label": "Council meeting", "nth": 1, "weekday": 1, "time": null}
-      ],
-      "notes": "Meets on the first Tuesday of the month, based on 2026 meeting dates (Feb 3, Mar 3, Apr 7, May 5, Jun 2, Jul 7). Start time and room were not confirmed. Residents can send questions ahead of a meeting to PublicComment@concordtownship.org.",
-      "source_label": "Concord Township website",
-      "source_url": "https://www.concordtownship.org"
-    },
-    {
-      "town": "Marple Township",
-      "body": "Board of Commissioners",
-      "status": "partial",
-      "location": null,
-      "skip_months": [1],
-      "rules": [
-        {"label": "Work session and regular meeting", "nth": 2, "weekday": 0, "time": null}
-      ],
-      "notes": "Meetings were on the second Monday in February and March 2026, with the work session first. The January meeting is the reorganization, held on the first Monday. Start times change from month to month (the February 2026 work session was moved to 5:30 PM), so check the agenda.",
-      "source_label": "Marple Township agenda center",
-      "source_url": "https://marpletwp.com/AgendaCenter"
-    },
-    {
-      "town": "Prospect Park Borough",
-      "body": "Borough Council",
-      "status": "unverified",
-      "location": null,
-      "rules": [],
-      "notes": "We could not find a published schedule for Prospect Park Borough, so none is shown. Contact Borough Hall or use the county directory for contact details.",
-      "source_label": "Delaware County municipal directory",
-      "source_url": "https://www.delcopa.gov/MunicipalOfficialsDirectory"
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 2,
+     "time": null
     }
-  ]
+   ],
+   "address": "1 W. Providence Road, Aldan",
+   "website": "https://www.aldanpa.gov",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Aston Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Commissioners meeting",
+     "nth": 3,
+     "weekday": 2,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "3264 Concord Road, Aston",
+   "website": "https://www.astontownship.net",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Bethel Township",
+   "body": "Board of Supervisors",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Supervisors meeting",
+     "nth": 2,
+     "weekday": 1,
+     "time": "6:30 PM"
+    }
+   ],
+   "address": "1092 Bethel Road, Garnet Valley",
+   "website": "https://www.betheltwp.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Brookhaven Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 0,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "2 Cambridge Road, Suite 100, Brookhaven",
+   "website": "https://www.brookhavenboro.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Chadds Ford Township",
+   "body": "Board of Supervisors",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Supervisors meeting",
+     "nth": 2,
+     "weekday": 2,
+     "time": "6:30 PM"
+    },
+    {
+     "label": "Supervisors meeting",
+     "nth": 4,
+     "weekday": 2,
+     "time": "6:30 PM"
+    }
+   ],
+   "address": "10 Ring Road, Chadds Ford",
+   "website": "https://www.chaddsfordpa.gov",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Chester City",
+   "body": "City Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 2,
+     "weekday": 2,
+     "time": null
+    },
+    {
+     "label": "Council meeting",
+     "nth": 4,
+     "weekday": 2,
+     "time": null
+    }
+   ],
+   "address": "1 Fourth Street, Chester",
+   "website": "https://www.chestercity.com",
+   "notes": "Start time is not listed in the county directory; city notices have given 10:00 AM for council meetings.",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Chester Heights Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 0,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "53 W. Baltimore Pike, 2nd Floor, Chester Heights",
+   "website": "https://www.chesterheights.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf",
+   "text_rules": [
+    "Work session on the 3rd or 4th Monday"
+   ]
+  },
+  {
+   "town": "Chester Township",
+   "body": "Township Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 3,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "1150 Engle Street, Chester",
+   "website": "https://townshipofchester.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Clifton Heights Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Caucus",
+     "nth": 1,
+     "weekday": 1,
+     "time": null
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 1,
+     "time": null
+    }
+   ],
+   "address": "30 S. Springfield Road, Clifton Heights",
+   "website": "https://www.cliftonheightspa.gov",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Collingdale Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 0,
+     "time": "7:30 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 0,
+     "time": "7:30 PM"
+    }
+   ],
+   "address": "800 MacDade Boulevard, Collingdale",
+   "website": "https://www.collingdaleborough.org",
+   "notes": "When the Monday is a holiday, the meeting is held the next day, Tuesday.",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Colwyn Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Committee and workshop",
+     "nth": 2,
+     "weekday": 3,
+     "time": "6:00 PM"
+    },
+    {
+     "label": "Legislative meeting",
+     "nth": 3,
+     "weekday": 3,
+     "time": "6:00 PM"
+    }
+   ],
+   "address": "221 Spruce Street, Colwyn",
+   "website": "https://www.colwynborough.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Concord Township",
+   "body": "Township Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 1,
+     "time": null
+    }
+   ],
+   "address": "43 Thornton Road, Glen Mills",
+   "website": "https://www.townshipofconcord.com",
+   "notes": "Residents can send questions ahead of a meeting to PublicComment@concordtownship.org.",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Darby Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 2,
+     "time": null
+    }
+   ],
+   "address": "1020 Ridge Avenue, Darby",
+   "website": "https://www.darbyborough.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Darby Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Commissioners meeting",
+     "nth": 2,
+     "weekday": 2,
+     "time": null
+    }
+   ],
+   "address": "21 Bartram Avenue, Glenolden",
+   "website": "https://www.darbytwp.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "East Lansdowne Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 2,
+     "weekday": 0,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "Emerson and Lexington Avenues, East Lansdowne",
+   "website": "http://eastlansdowne.org/",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Eddystone Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 2,
+     "weekday": 0,
+     "time": null
+    }
+   ],
+   "address": "1300 E. 12th Street, Eddystone",
+   "website": "http://www.eddystoneboro.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Edgmont Township",
+   "body": "Board of Supervisors",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Supervisors meeting",
+     "nth": 2,
+     "weekday": 1,
+     "time": null
+    }
+   ],
+   "address": "1000 Gradyville Road, Edgmont",
+   "website": "https://www.edgmont.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Folcroft Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Workshop",
+     "nth": 1,
+     "weekday": 1,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 1,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "799 E. Ashland Avenue, Folcroft",
+   "website": "https://www.folcroftborough.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Glenolden Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 1,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "36 Boon Avenue, Glenolden",
+   "website": "https://www.glenoldenborough.com",
+   "notes": "The county directory notes the date can change; the borough website lists exceptions.",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Haverford Township",
+   "body": "Board of Commissioners",
+   "status": "confirmed",
+   "location": "Municipal Services Building, 1014 Darby Rd., Havertown",
+   "website": "https://www.havtwp.org",
+   "confirmed_through": "2026-12-31",
+   "rules": [
+    {
+     "label": "Work session",
+     "nth": 1,
+     "weekday": 0,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Regular meeting",
+     "nth": 2,
+     "weekday": 0,
+     "time": "7:00 PM"
+    }
+   ],
+   "notes": "December 14 is the final budget and regular meeting. Dates in 2027 follow the usual pattern until the 2027 resolution is out.",
+   "source_label": "Haverford Township 2026 meeting resolution",
+   "source_url": "https://www.havtwp.org/Document_Library/Resolutions/Boards_&_Commissions_Meeting_Resolution.pdf"
+  },
+  {
+   "town": "Lansdowne Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 2,
+     "time": null
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 2,
+     "time": null
+    }
+   ],
+   "address": "12 E. Baltimore Avenue, Lansdowne",
+   "website": "https://www.lansdowneborough.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Lower Chichester Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Commissioners meeting",
+     "nth": 3,
+     "weekday": 0,
+     "time": "7:30 PM"
+    }
+   ],
+   "address": "1410 Market Street, Linwood",
+   "website": "https://www.lowerchitwp.com/township/",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Marcus Hook Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 0,
+     "time": null
+    }
+   ],
+   "address": "1111 Market Street, Marcus Hook",
+   "website": "https://www.marcushookboro.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Marple Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Work session, then regular meeting",
+     "nth": 2,
+     "weekday": 0,
+     "time": "6:30 PM"
+    }
+   ],
+   "address": "227 S. Sproul Road, Broomall",
+   "website": "https://www.marpletwp.com",
+   "notes": "The regular meeting follows the work session unless another time is advertised. Times do change (the February 2026 work session started at 5:30 PM), so check the agenda.",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf",
+   "skip_months": [
+    1
+   ]
+  },
+  {
+   "town": "Media Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Workshop",
+     "nth": 1,
+     "weekday": 3,
+     "time": null
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 3,
+     "time": null
+    }
+   ],
+   "address": "301 N. Jackson Street, 2nd Floor, Media",
+   "website": "https://www.mediaborough.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Middletown Township",
+   "body": "Township Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 2,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 2,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "27 N. Pennell Road, Media",
+   "website": "https://www.middletowndelcopa.gov",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Millbourne Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Workshop",
+     "nth": 1,
+     "weekday": 1,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 1,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "9 Park Avenue, Millbourne",
+   "website": "https://www.millbourneborough.org/",
+   "notes": "The borough's 2026 schedule had several exceptions (a 2:00 PM February workshop, no March or November workshop, and a Monday council meeting in May), so check its notices.",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Morton Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Agenda meeting",
+     "nth": 2,
+     "weekday": 2,
+     "time": null
+    },
+    {
+     "label": "Council meeting",
+     "nth": 4,
+     "weekday": 2,
+     "time": null
+    }
+   ],
+   "address": "500 Highland Avenue, Morton",
+   "website": "https://www.mortonboropa.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Nether Providence Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Work session",
+     "nth": 2,
+     "weekday": 3,
+     "time": "7:30 PM"
+    },
+    {
+     "label": "Commissioners meeting",
+     "nth": 4,
+     "weekday": 3,
+     "time": "7:30 PM",
+     "month_nth": {
+      "11": 3,
+      "12": 3
+     },
+     "pattern": "4th Thursday of the month (3rd in November and December)"
+    }
+   ],
+   "address": "214 Sykes Lane, Wallingford",
+   "website": "https://www.netherprovidence.org",
+   "notes": "In November and December the 4th-Thursday meeting moves to the 3rd Thursday (as in 2026).",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Newtown Township",
+   "body": "Board of Supervisors",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Supervisors meeting",
+     "nth": 2,
+     "weekday": 0,
+     "time": null
+    },
+    {
+     "label": "Supervisors meeting",
+     "nth": 4,
+     "weekday": 0,
+     "time": null
+    }
+   ],
+   "address": "209 Bishop Hollow Road, Newtown Square",
+   "website": "https://www.newtowntownship.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Norwood Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Workshop",
+     "nth": 3,
+     "weekday": 2,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 2,
+     "time": "7:00 PM",
+     "offset_days": 5,
+     "pattern": "The Monday after the 3rd-Wednesday workshop"
+    }
+   ],
+   "address": "10 W. Cleveland Avenue, Norwood",
+   "website": "https://www.norwood-boro.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Parkside Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 2,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "22 E. Elbon Road, Parkside",
+   "website": "https://www.parksideborough.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Prospect Park Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Workshop",
+     "nth": 1,
+     "weekday": 2,
+     "time": null
+    },
+    {
+     "label": "Council meeting",
+     "nth": 2,
+     "weekday": 1,
+     "time": null
+    }
+   ],
+   "address": "720 Maryland Avenue, Prospect Park",
+   "website": "https://www.prospectparkboro.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf",
+   "meetings_url": "https://www.prospectparkboro.com/meetings/recent"
+  },
+  {
+   "town": "Radnor Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Commissioners meeting",
+     "nth": 2,
+     "weekday": 0,
+     "time": "6:30 PM"
+    },
+    {
+     "label": "Commissioners meeting",
+     "nth": 4,
+     "weekday": 0,
+     "time": "6:30 PM"
+    }
+   ],
+   "address": "301 Iven Avenue, Wayne",
+   "website": "https://www.radnor.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Ridley Park Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Workshop",
+     "nth": 1,
+     "weekday": 1,
+     "time": null
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 1,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "105 E. Ward Street, Ridley Park",
+   "website": "https://www.ridleyparkborough.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Ridley Township",
+   "body": "Board of Commissioners",
+   "status": "confirmed",
+   "location": "Garling Hall, 100 E. MacDade Blvd., Folsom",
+   "website": "https://www.ridleytwp.org",
+   "skip_months": [
+    11,
+    12
+   ],
+   "rules": [
+    {
+     "label": "Public forum, then regular meeting",
+     "nth": 4,
+     "weekday": 2,
+     "time": "6:00 PM"
+    },
+    {
+     "label": "Workshop (the Thursday before)",
+     "nth": 4,
+     "weekday": 2,
+     "offset_days": -6,
+     "time": "6:00 PM",
+     "pattern": "The Thursday before the 4th Wednesday"
+    }
+   ],
+   "notes": "The public forum opens at 6:00 PM and the regular meeting follows. November and December meetings are usually moved for the holidays, so those dates aren't calculated.",
+   "source_label": "Ridley Township agenda and minutes",
+   "source_url": "https://www.ridleytwp.org/agenda-and-minutes"
+  },
+  {
+   "town": "Rose Valley Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 2,
+     "weekday": 2,
+     "time": null
+    }
+   ],
+   "address": "Rose Valley (mail: P.O. Box 198)",
+   "website": "https://www.rosevalleyborough.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Rutledge Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 1,
+     "weekday": 0,
+     "time": "7:30 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 0,
+     "time": "7:30 PM"
+    }
+   ],
+   "address": "212 Unity Terrace, Rutledge",
+   "website": "https://www.rutledgepa.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Sharon Hill Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Caucus",
+     "nth": 1,
+     "weekday": 3,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Legislative meeting",
+     "nth": 3,
+     "weekday": 3,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "250 Sharon Avenue, Sharon Hill",
+   "website": "https://www.sharonhillboro.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Springfield Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Commissioners meeting",
+     "nth": 2,
+     "weekday": 1,
+     "time": "8:00 PM"
+    }
+   ],
+   "address": "1001 Baltimore Pike, Suite 201, Springfield (temporary; usual address 50 Powell Road)",
+   "website": "https://www.springfielddelco.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Swarthmore Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Work session",
+     "nth": 1,
+     "weekday": 0,
+     "time": null
+    },
+    {
+     "label": "Legislative session",
+     "nth": 2,
+     "weekday": 0,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "121 Park Avenue, Swarthmore",
+   "website": "https://www.swarthmorepa.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Thornbury Township",
+   "body": "Board of Supervisors",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Public meeting",
+     "nth": 1,
+     "weekday": 2,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Work session",
+     "nth": 3,
+     "weekday": 2,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "6 Township Drive, Cheyney",
+   "website": "https://www.thornbury.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Tinicum Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Commissioners meeting",
+     "nth": 3,
+     "weekday": 0,
+     "time": null
+    }
+   ],
+   "address": "97 Wanamaker Avenue, Essington",
+   "website": "https://www.tinicumtwpdelco.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Trainer Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 2,
+     "weekday": 3,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "4300 Township Line Road, Trainer",
+   "website": "https://www.trainerboro.com",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Upland Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 2,
+     "weekday": 1,
+     "time": null
+    },
+    {
+     "label": "Council meeting",
+     "nth": 4,
+     "weekday": 1,
+     "time": null
+    }
+   ],
+   "address": "224 Castle Avenue, Upland",
+   "website": "https://www.uplandboro.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Upper Chichester Township",
+   "body": "Board of Commissioners",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Caucus",
+     "nth": 1,
+     "weekday": 3,
+     "time": null
+    },
+    {
+     "label": "Commissioners meeting",
+     "nth": 2,
+     "weekday": 3,
+     "time": "7:30 PM"
+    }
+   ],
+   "address": "Upper Chichester (mail: P.O. Box 2187)",
+   "website": "https://www.upperchichester.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Upper Darby Township",
+   "body": "Township Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Committee meeting",
+     "nth": 1,
+     "weekday": 2,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 2,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "100 Garrett Road, Upper Darby",
+   "website": "https://www.upperdarby.org",
+   "notes": "Up to the first half hour of each public meeting is set aside for public comment.",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Upper Providence Township",
+   "body": "Township Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Council meeting",
+     "nth": 2,
+     "weekday": 1,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 4,
+     "weekday": 1,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "935 N. Providence Road, Media",
+   "website": "https://www.upperprovidence.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  },
+  {
+   "town": "Yeadon Borough",
+   "body": "Borough Council",
+   "status": "listed",
+   "rules": [
+    {
+     "label": "Caucus",
+     "nth": 2,
+     "weekday": 3,
+     "time": "7:00 PM"
+    },
+    {
+     "label": "Council meeting",
+     "nth": 3,
+     "weekday": 3,
+     "time": "7:00 PM"
+    }
+   ],
+   "address": "600 Church Lane, Yeadon",
+   "website": "https://www.yeadonborough.org",
+   "notes": "",
+   "source_label": "Delaware County Municipal Officials Directory 2026",
+   "source_url": "https://www.delcopa.gov/sites/default/files/2026-08/MunicipalOfficialsDirectory.pdf"
+  }
+ ]
 }
