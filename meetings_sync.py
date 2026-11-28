@@ -79,22 +79,66 @@ def parse_rules(segment):
     return out, snippet
 
 
-def fetch_directory_text():
+LANDING_PAGES = [
+    "https://delcopa.gov/planning/publications",
+    "https://www.delcopa.gov/planning/publications",
+    "https://delcopa.gov/towns",
+]
+PDF_LINK_RE = re.compile(r"""href=["']([^"']*MunicipalOfficialsDirectory[^"']*\.pdf)["']""", re.I)
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "text/html,application/pdf,application/xhtml+xml,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
+def candidate_urls(session, today=None, log=print):
+    """Where the directory PDF might be: links on the county's own pages first (the
+    file name changes with each revision), then recent months' paths, then old guesses."""
+    from urllib.parse import urljoin
+    today = today or datetime.now(timezone.utc)
+    urls = []
+    if os.environ.get("MEETINGS_DIRECTORY_URL"):
+        urls.append(os.environ["MEETINGS_DIRECTORY_URL"])
+    for page in LANDING_PAGES:
+        try:
+            r = session.get(page, timeout=30)
+            found = [urljoin(r.url, m) for m in PDF_LINK_RE.findall(r.text)] if r.ok else []
+            log(f"  {page}: HTTP {r.status_code}, {len(found)} directory link(s)")
+            urls += found
+        except Exception as e:
+            log(f"  {page}: {e}")
+    y, m = today.year, today.month
+    for _ in range(14):
+        urls.append(f"https://www.delcopa.gov/sites/default/files/{y}-{m:02d}/MunicipalOfficialsDirectory.pdf")
+        m -= 1
+        if m == 0:
+            y, m = y - 1, 12
+    urls += DIRECTORY_URLS
+    seen = set()
+    return [u for u in urls if not (u in seen or seen.add(u))]
+
+
+def fetch_directory_text(log=print):
     import requests
     from pypdf import PdfReader
-    urls = ([os.environ["MEETINGS_DIRECTORY_URL"]] if os.environ.get("MEETINGS_DIRECTORY_URL") else []) + DIRECTORY_URLS
+    session = requests.Session()
+    session.headers.update(BROWSER_HEADERS)
     errors = []
-    for url in urls:
+    for url in candidate_urls(session, log=log):
         try:
-            r = requests.get(url, timeout=60, headers={"User-Agent": "DelcoSpot meetings sync"})
-            r.raise_for_status()
+            r = session.get(url, timeout=60)
+            if r.status_code != 200:
+                errors.append(f"{url}: HTTP {r.status_code}")
+                continue
             text = "\n".join((p.extract_text() or "") for p in PdfReader(io.BytesIO(r.content)).pages)
             if len(text) > 20000:
                 return url, text
             errors.append(f"{url}: only {len(text)} characters of text")
         except Exception as e:
             errors.append(f"{url}: {e}")
-    raise RuntimeError("Could not read the county directory. " + " | ".join(errors))
+    log("Tried:\n  " + "\n  ".join(errors))
+    raise RuntimeError(f"Could not read the county directory ({len(errors)} addresses tried; see above).")
 
 
 def segment_by_town(text, towns):
