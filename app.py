@@ -129,6 +129,7 @@ def create_app():
         # Fine for this early stage; once the schema is stabilizing,
         # switch to Flask-Migrate for real migrations instead.
         db.create_all()
+        ensure_user_town_column()
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(incidents_bp)
@@ -328,6 +329,27 @@ def create_app():
         1 / 0
 
     return app
+
+
+def ensure_user_town_column():
+    """Add users.town to an existing database if it isn't there yet.
+
+    create_all() makes new tables but never adds columns to existing ones.
+    This only ever adds the one column and never drops or changes data. It
+    runs on every start, so a deploy needs no manual migration step. With
+    several workers starting at once, more than one may try; the losers'
+    "already exists" error is expected and ignored.
+    """
+    from sqlalchemy import inspect, text
+    try:
+        columns = {c["name"] for c in inspect(db.engine).get_columns("users")}
+        if "town" not in columns:
+            db.session.execute(text("ALTER TABLE users ADD COLUMN town VARCHAR(80)"))
+            db.session.commit()
+            print("added users.town")
+    except Exception as exc:  # another worker added it first
+        db.session.rollback()
+        print(f"users.town check: {exc.__class__.__name__}")
 
 
 app = create_app()

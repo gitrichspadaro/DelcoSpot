@@ -33,6 +33,11 @@ class User(db.Model, UserMixin):
     # in the UI; this is a manual, deliberate flag for a specific account.
     chat_moderation_exempt = db.Column(db.Boolean, nullable=False, default=False)
 
+    # The user's home municipality ("My town"), e.g. "Media Borough". Blank
+    # until they pick one. Added Nov 2026; the column is created on startup
+    # by ensure_user_town_column() in app.py.
+    town = db.Column(db.String(80), nullable=True)
+
     def __repr__(self):
         return f"<User {self.email}>"
 

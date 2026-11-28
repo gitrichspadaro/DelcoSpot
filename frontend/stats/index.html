@@ -58,6 +58,7 @@
   .muted { color:var(--soft); font-size:14px; }
   .note { font-size:14px; color:var(--soft); margin-top:14px; }
   .empty { color:var(--soft); font-style:italic; }
+  .row.unreported { color:var(--soft); margin-top:6px; padding-top:8px; border-top:1px dashed #DDD8CC; }
   #status { color:var(--soft); padding:40px 0; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   footer { color:var(--soft); font-size:14px; padding:30px 0 40px; }
@@ -129,7 +130,7 @@
     el.innerHTML = items.map(function (i) {
       var pct = Math.round(i.count / max * 100);
       var color = colorFor ? colorFor(i.name) : 'var(--green)';
-      return '<div class="row"><span>' + esc(i.name) + '</span>' +
+      return '<div class="row' + (i.name === UNREPORTED ? ' unreported' : '') + '"><span>' + esc(i.name) + '</span>' +
              '<span class="track"><span class="fill" style="display:block;width:' + pct + '%;background:' + color + '"></span></span>' +
              '<span class="num">' + i.count.toLocaleString() + '</span></div>';
     }).join('');
@@ -142,6 +143,9 @@
              esc(labelFor(v)) + ': ' + v.count + '"></div>';
     }).join('');
   }
+  // Calls with no usable town are one group, not a town: grey, with a note.
+  var UNREPORTED = 'Town not reported';
+  function townColor(name) { return name === UNREPORTED ? 'var(--other)' : 'var(--green)'; }
   function serviceColor(name) {
     return { Fire: 'var(--fire)', EMS: 'var(--ems)' }[name] || 'var(--other)';
   }
@@ -161,7 +165,12 @@
       chg.className = 'n ' + (t.change_percent > 0 ? 'up' : 'down');
     }
     bars(document.getElementById('service'), d.by_service, serviceColor);
-    bars(document.getElementById('town'), d.by_town);
+    bars(document.getElementById('town'), d.by_town, townColor);
+    if (d.by_town.some(function (i) { return i.name === UNREPORTED; })) {
+      var note = document.createElement('p'); note.className = 'note';
+      note.textContent = 'Town not reported: the feed gave no municipality and no usable location, so these calls could not be placed in a town.';
+      document.getElementById('town').appendChild(note);
+    }
     bars(document.getElementById('types'), d.by_incident_type);
     columns(document.getElementById('hours'), d.by_hour_eastern, function (v) {
       var h = v.hour % 12 === 0 ? 12 : v.hour % 12;

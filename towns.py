@@ -45,6 +45,36 @@ def display_name(name):
     return out
 
 
+# Delco units sometimes answer calls just over the county line, and the feed
+# then names that town. Their pages are kept but labelled with the real
+# county so nobody mistakes them for Delaware County municipalities.
+NEIGHBOR_COUNTIES = {
+    "birmingham township": "Chester County",
+    "tredyffrin township": "Chester County",
+}
+_DELCO = None
+
+
+def county_of(name):
+    """None for a Delaware County municipality, else the other county's name
+    (or "outside Delaware County" when it isn't one we know)."""
+    global _DELCO
+    if _DELCO is None:
+        from municipality import municipality_names
+        _DELCO = {n.lower() for n in municipality_names()}
+    key = display_name(name).lower()
+    if key in _DELCO:
+        return None
+    return NEIGHBOR_COUNTIES.get(key, "outside Delaware County")
+
+
+def _label(name):
+    """Town name with its county added when it isn't in Delaware County."""
+    county = county_of(name)
+    shown = display_name(name)
+    return f"{shown} ({county})" if county else shown
+
+
 def build_town_stats(now_utc=None):
     """{slug: {...}} for every town seen in the feed, with 30-day aggregates."""
     now_utc = now_utc or datetime.now(timezone.utc).replace(tzinfo=None)
@@ -160,13 +190,21 @@ def _table(headers, rows):
 @towns_bp.get("/town/")
 def town_index():
     towns = cached_towns()
-    items = "".join(
-        f'<li><a href="/town/{escape(slug)}/">{escape(display_name(t["raw"]))}</a></li>'
-        for slug, t in sorted(towns.items(), key=lambda kv: display_name(kv[1]["raw"]).lower())
-        if t["total"] >= MIN_COUNT)
+    shown = [(slug, t) for slug, t in sorted(towns.items(), key=lambda kv: display_name(kv[1]["raw"]).lower())
+             if t["total"] >= MIN_COUNT]
+
+    def links(group):
+        return "".join(f'<li><a href="/town/{escape(slug)}/">{escape(_label(t["raw"]))}</a></li>' for slug, t in group)
+
+    delco = [x for x in shown if county_of(x[1]["raw"]) is None]
+    nearby = [x for x in shown if county_of(x[1]["raw"]) is not None]
     body = (f'<h1>Delaware County towns</h1><p class="lede">Fire and EMS dispatch activity for the last '
             f'{WINDOW_DAYS} days, by municipality. Only towns with at least {MIN_COUNT} calls in that period are listed.</p>'
-            f'<ul class="towns">{items or "<li>No towns to show yet.</li>"}</ul>')
+            f'<ul class="towns">{links(delco) or "<li>No towns to show yet.</li>"}</ul>')
+    if nearby:
+        body += ('<h2>Nearby towns outside Delaware County</h2>'
+                 '<p class="note">Calls just over the county line that Delaware County units answered.</p>'
+                 f'<ul class="towns">{links(nearby)}</ul>')
     resp = Response(_page("Delaware County towns: fire and EMS activity · DelcoSpot",
                           "Fire and EMS dispatch activity for the last 30 days in each Delaware County, PA municipality.",
                           "/town/", body), mimetype="text/html")
@@ -180,6 +218,9 @@ def town_page(slug):
     if not t:
         abort(404)
     name = display_name(t["raw"])
+    county = county_of(t["raw"])
+    heading = _label(t["raw"])
+    place = f"{name}, {county}" if county and county != "outside Delaware County" else name
     total = t["total"]
     indexable = total >= MIN_COUNT
     board = f"/?town={quote(t['raw'])}#dispatch"
@@ -194,7 +235,9 @@ def town_page(slug):
         lede = (f"Dispatchers logged {total} fire and EMS calls in {name} over the last {WINDOW_DAYS} days, "
                 f"{t['last7']} of them in the last 7 days.{change}")
         parts = [f'<p class="crumbs"><a href="/town/">All towns</a> &rsaquo; {escape(name)}</p>',
-                 f"<h1>{escape(name)} fire and EMS activity</h1>", f'<p class="lede">{escape(lede)}</p>',
+                 f"<h1>{escape(heading)} fire and EMS activity</h1>", f'<p class="lede">{escape(lede)}</p>',
+                 *( [f'<p class="note">{escape(name)} is not in Delaware County. These are calls there that '
+                     f'Delaware County units answered, so they are only part of its activity.</p>'] if county else [] ),
                  f'<a class="cta" href="{escape(board)}">See live activity in {escape(name)}</a>']
         svc = _visible(t["services"])
         if svc:
@@ -209,17 +252,17 @@ def town_page(slug):
         parts.append(f'<p class="note">Totals only: no addresses, unit numbers or call details are shown, and any '
                      f"group with fewer than {MIN_COUNT} calls is left out. Figures refresh about every 10 minutes "
                      f'and come from the public county dispatch feed. See <a href="/stats/">countywide statistics</a>.</p>')
-        description = (f"{total} fire and EMS calls in {name}, PA over the last {WINDOW_DAYS} days: "
+        description = (f"{total} fire and EMS calls in {place}, PA over the last {WINDOW_DAYS} days: "
                        f"busiest hours, call types and live activity.")
     else:
         parts = [f'<p class="crumbs"><a href="/town/">All towns</a> &rsaquo; {escape(name)}</p>',
-                 f"<h1>{escape(name)} fire and EMS activity</h1>",
+                 f"<h1>{escape(heading)} fire and EMS activity</h1>",
                  f'<p class="lede">There were fewer than {MIN_COUNT} calls in {escape(name)} in the last '
                  f"{WINDOW_DAYS} days, so no figures are shown.</p>",
                  f'<a class="cta" href="{escape(board)}">See live activity in {escape(name)}</a>']
-        description = f"Fire and EMS dispatch activity in {name}, PA."
+        description = f"Fire and EMS dispatch activity in {place}, PA."
 
-    resp = Response(_page(f"{name}, PA fire and EMS activity · DelcoSpot", description,
+    resp = Response(_page(f"{place}, PA fire and EMS activity · DelcoSpot", description,
                           f"/town/{slug}/", "".join(parts), indexable=indexable), mimetype="text/html")
     resp.headers["Cache-Control"] = "public, max-age=300"
     return resp

@@ -1021,6 +1021,14 @@ a.tile { line-height: normal; }
       <p class="modal-switch">Just want to look around? <button class="link-btn" data-action="guest-continue">Continue as a guest</button></p>
     </div>
 
+    <div class="modal-step" data-step="settings" hidden>
+      <h2>Your settings</h2>
+      <p class="modal-sub">Your town sets the default filter on the dispatch board, on any device where you're signed in.</p>
+      <label class="field"><span>My town</span><select id="settings-town"><option value="">No town picked</option></select></label>
+      <p class="field-error" id="settings-error" hidden></p>
+      <button class="btn btn-primary btn-block" data-action="save-settings">Save</button>
+    </div>
+
     <div class="modal-step" data-step="signup-done" hidden>
       <h2 id="signup-done-heading">You're all set</h2>
       <p class="modal-sub" id="signup-done-message">Your account is ready.</p>
@@ -1037,6 +1045,7 @@ a.tile { line-height: normal; }
     loggedIn: false,
     isGuest: false,
     name: '',
+    accountTown: '',
     pendingSignup: {},
     modalStep: 'login',
     a11y: { fontStep: 0, highContrast: false, underlineLinks: false }
@@ -1218,7 +1227,11 @@ a.tile { line-height: normal; }
     return fetch('/api/auth/me', { credentials: 'include' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (data) { state.loggedIn = true; state.isGuest = false; state.name = data.name; }
+        if (data) {
+          state.loggedIn = true; state.isGuest = false; state.name = data.name;
+          state.accountTown = data.town || '';
+          syncAccountTown();
+        }
       })
       .catch(function () { /* not logged in, or offline -- treat as anonymous */ });
   }
@@ -1253,6 +1266,9 @@ a.tile { line-height: normal; }
           return;
         }
         state.loggedIn = true; state.isGuest = false; state.name = res.data.name;
+        state.accountTown = res.data.town || '';
+        syncAccountTown();
+        if (state.accountTown) myTownApplied = false;  // apply the account's town on the reload below
         onAuthChanged();
         closeModal();
         toast('Welcome back, ' + state.name + '.');
@@ -1304,10 +1320,40 @@ a.tile { line-height: normal; }
       return;
     }
 
+    if (action === 'open-settings') {
+      var sel = document.getElementById('settings-town');
+      if (sel.options.length <= 1) {
+        DELCO_MUNICIPALITIES.forEach(function (t) {
+          var o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o);
+        });
+      }
+      sel.value = matchTownOption(getMyTown(), sel) || '';
+      document.getElementById('settings-error').hidden = true;
+      openModal('settings');
+      return;
+    }
+    if (action === 'save-settings') {
+      var pick = document.getElementById('settings-town').value;
+      saveAccountTown(pick).then(function (ok) {
+        if (!ok) {
+          var e = document.getElementById('settings-error');
+          e.textContent = 'Could not save your town. Please try again.'; e.hidden = false;
+          return;
+        }
+        setMyTown(pick, true);
+        var townSel = document.getElementById('f-town');
+        if (townSel) { var m = matchTownOption(pick); if (m) { townSel.value = m; applyDispatchFilters(); } }
+        renderMyTownBar();
+        closeModal();
+        toast(pick ? 'Saved ' + pick + ' as your town.' : 'Your town was cleared.');
+      });
+      return;
+    }
     if (action === 'logout') {
       var wasGuest = state.isGuest;
       var finish = function () {
         state.loggedIn = false; state.isGuest = false; state.name = '';
+        state.accountTown = '';
         onAuthChanged();
         toast('Logged out.');
       };
@@ -1329,8 +1375,11 @@ a.tile { line-height: normal; }
     } else {
       el.innerHTML =
         '<span class="account-chip"><span>' + escapeHtml(state.name) + '</span></span>' +
+        (state.isGuest ? '' : '<button class="btn btn-ghost btn-sm" data-action="open-settings">Settings</button>') +
         '<button class="btn btn-ghost btn-sm" data-action="logout">Log out</button>';
       $('[data-action="logout"]', el).addEventListener('click', function () { handleAppAction('logout'); });
+      var st = $('[data-action="open-settings"]', el);
+      if (st) st.addEventListener('click', function () { handleAppAction('open-settings'); });
     }
   }
 
@@ -1437,8 +1486,8 @@ a.tile { line-height: normal; }
   function townKey(t) { return String(t || '').trim().toLowerCase(); }
 
   // Find the dropdown's own spelling of a town name (case-insensitive).
-  function matchTownOption(name) {
-    var k = townKey(name), opts = document.getElementById('f-town').options;
+  function matchTownOption(name, select) {
+    var k = townKey(name), opts = (select || document.getElementById('f-town')).options;
     for (var i = 1; i < opts.length; i++) if (townKey(opts[i].value) === k) return opts[i].value;
     return '';
   }
@@ -1481,13 +1530,38 @@ a.tile { line-height: normal; }
   var urlTown = '';
   try { urlTown = new URLSearchParams(location.search).get('town') || ''; } catch (e) {}
   var myTownApplied = false;
-  function getMyTown() {
+  // Signed-in accounts keep My town on the server (state.accountTown), so it
+  // follows them across devices. Everyone else, and the fallback when the
+  // server can't be reached, is this browser's localStorage.
+  function localTown() {
     try { return localStorage.getItem(MY_TOWN_KEY) || ''; } catch (e) { return ''; }
   }
-  function setMyTown(town) {
+  function getMyTown() {
+    if (hasFullAccess() && state.accountTown) return state.accountTown;
+    return localTown();
+  }
+  function setMyTown(town, skipServer) {
     try {
       if (town) localStorage.setItem(MY_TOWN_KEY, town); else localStorage.removeItem(MY_TOWN_KEY);
     } catch (e) { /* storage blocked: the filter still works for this visit */ }
+    if (hasFullAccess()) {
+      state.accountTown = town || '';
+      if (!skipServer) saveAccountTown(town);
+    }
+  }
+  function saveAccountTown(town) {
+    return apiPost('/api/auth/town', { town: town || '' })
+      .then(function (res) { if (res.ok) state.accountTown = res.data.town || ''; return res.ok; })
+      .catch(function () { return false; });
+  }
+  // After sign-in: the account's town wins and is copied to this browser. An
+  // account with no town yet picks up the one already saved in this browser.
+  function syncAccountTown() {
+    if (state.accountTown) {
+      try { localStorage.setItem(MY_TOWN_KEY, state.accountTown); } catch (e) {}
+    } else if (localTown()) {
+      saveAccountTown(localTown());
+    }
   }
   function renderMyTownBar() {
     var saved = getMyTown();
@@ -1496,9 +1570,11 @@ a.tile { line-height: normal; }
     var save = document.getElementById('my-town-save');
     var clear = document.getElementById('my-town-clear');
     if (saved) {
-      text.innerHTML = 'Your town: <strong>' + saved.replace(/[&<>"']/g, '') + '</strong>. Saved in this browser only.';
+      text.innerHTML = 'Your town: <strong>' + saved.replace(/[&<>"']/g, '') + '</strong>. ' +
+        (hasFullAccess() ? 'Saved to your account.' : 'Saved in this browser only.');
     } else {
-      text.textContent = "Pick a municipality below to make it your default. It's saved in this browser only.";
+      text.textContent = 'Pick a municipality below to make it your default. ' +
+        (hasFullAccess() ? "It's saved to your account." : "It's saved in this browser only.");
     }
     save.hidden = !!chosen && chosen === saved;  // already saved: nothing to do
     save.textContent = chosen && chosen !== saved ? 'Save ' + chosen + ' as my town' : 'Save as my town';

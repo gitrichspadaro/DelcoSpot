@@ -49,6 +49,11 @@ def _in_polygon(x, y, rings):
     return not any(_in_ring(x, y, hole) for hole in rings[1:])
 
 
+def municipality_names():
+    """The 49 Delaware County municipality names, alphabetical."""
+    return [shape["name"] for shape in _load()]
+
+
 def is_placeholder(lat, lon):
     try:
         return (round(float(lat), 4), round(float(lon), 4)) in PLACEHOLDER_POINTS

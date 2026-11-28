@@ -14,6 +14,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from models import db, User
 from extensions import limiter
+from municipality import municipality_names
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -115,7 +116,7 @@ def login():
         return jsonify({"errors": {"login": "Incorrect email or password."}}), 401
 
     login_user(user)
-    return jsonify({"id": user.id, "name": user.name, "email": user.email}), 200
+    return jsonify({"id": user.id, "name": user.name, "email": user.email, "town": user.town or ""}), 200
 
 
 @auth_bp.post("/logout")
@@ -132,4 +133,22 @@ def me():
         "id": current_user.id,
         "name": current_user.name,
         "email": current_user.email,
+        "town": current_user.town or "",
     }), 200
+
+
+@auth_bp.post("/town")
+@login_required
+@limiter.limit("30 per hour")
+def set_town():
+    """Save (or clear, with an empty value) the signed-in user's My town."""
+    data = request.get_json(silent=True) or {}
+    town = (data.get("town") or "").strip()
+    if town:
+        match = next((t for t in municipality_names() if t.lower() == town.lower()), None)
+        if not match:
+            return jsonify({"errors": {"town": "Pick a Delaware County municipality from the list."}}), 400
+        town = match
+    current_user.town = town or None
+    db.session.commit()
+    return jsonify({"town": town}), 200
