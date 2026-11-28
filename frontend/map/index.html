@@ -187,6 +187,7 @@ button { font-family: inherit; }
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:#fff;border:2px solid var(--amber)"></span>Municipality borders</span><input type="checkbox" id="t-borders" checked><span class="switch"></span></label>
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:#d9c7a8"></span>3D buildings</span><input type="checkbox" id="t-buildings" checked><span class="switch"></span></label>
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:var(--fire);border-radius:50%"></span>Dispatch incidents</span><input type="checkbox" id="t-incidents" checked><span class="switch"></span></label>
+    <label class="toggle" id="mytown-row" hidden><span class="lbl"><span class="swatch" style="background:var(--amber);border-radius:50%"></span><span id="mytown-lbl">Only my town</span></span><input type="checkbox" id="t-mytown"><span class="switch"></span></label>
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:var(--moss);border-radius:50%"></span>Landmarks &amp; venues</span><input type="checkbox" id="t-landmarks" checked><span class="switch"></span></label>
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:rgba(255,255,255,.7)"></span>Street &amp; place names</span><input type="checkbox" id="t-labels" checked><span class="switch"></span></label>
     <h2>Terrain height</h2>
@@ -662,7 +663,8 @@ function timeAgo(iso) {
 }
 
 function renderIncidents() {
-  const feats = incidents.filter(i => i.latitude && i.longitude).slice(0, 400).map(i => {
+  const mineOnly = myTown && $('t-mytown').checked;
+  const feats = incidents.filter(i => i.latitude && i.longitude && (!mineOnly || isMyTown(i.town))).slice(0, 400).map(i => {
     const svc = (i.service || 'Other').toLowerCase();
     const when = i.occurred_at ? `${new Date(i.occurred_at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${timeAgo(i.occurred_at)}` : 'Sample record';
     return { type: 'Feature', geometry: { type: 'Point', coordinates: [i.longitude, i.latitude] },
@@ -673,6 +675,42 @@ function renderIncidents() {
   const src = map.getSource('incidents-src');
   if (src) src.setData({ type: 'FeatureCollection', features: feats });
 }
+
+// My town: the signed-in member's saved town (account), else the one saved in this browser
+// on the home page. Shows an outline, flies there once, and can limit incidents to it.
+let myTown = null, myTownFlown = false;
+// Chester City/Township and Darby Borough/Township share a name once the type word is dropped,
+// so the type word must agree too when both sides give one.
+const townType = (s) => (String(s || '').toLowerCase().match(/\b(township|twp|borough|boro|city)\b/) || [''])[0].replace('twp', 'township').replace('boro', 'borough');
+const isMyTown = (name) => normTown(name) === myTown.key && (!townType(name) || !myTown.type || townType(name) === myTown.type);
+async function findMyTownName() {
+  if (IS_LIVE_SITE) {
+    try {
+      const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      if (res.ok) { const d = await res.json(); if (d && d.town) return d.town; }
+    } catch (e) {}
+  }
+  try { return localStorage.getItem('delcospot.myTown') || ''; } catch (e) { return ''; }
+}
+async function setupMyTown() {
+  const name = await findMyTownName();
+  if (!name || !munis.length) return;
+  const wantType = townType(name);
+  const same = munis.filter(x => x.key === normTown(name));
+  const m = same.find(x => townType(x.name) === wantType) || same[0];
+  if (!m) return;
+  myTown = Object.assign({}, m, { type: wantType || townType(m.name) });
+  $('mytown-row').hidden = false;
+  $('mytown-lbl').textContent = 'Only ' + m.name + ' incidents';
+  $('t-mytown').checked = true;
+  if (map.getSource('munis') && !map.getLayer('muni-mine')) {
+    map.addLayer({ id: 'muni-mine', type: 'line', source: 'munis', filter: ['==', ['get', 'name'], m.name],
+      paint: { 'line-color': '#F0C46B', 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 3, 14, 6] } });
+  }
+  renderIncidents();
+  if (!myTownFlown && !tourRunning) { myTownFlown = true; flyToMuni(m); }
+}
+$('t-mytown').addEventListener('change', renderIncidents);
 
 async function loadIncidents() {
   if (!IS_LIVE_SITE) {
@@ -809,7 +847,7 @@ map.on('style.load', async () => {
   map.once('idle', hideLoader);
   $('loader-msg').textContent = 'Drawing municipal boundaries…';
   const b = await loadBoundaries();
-  if (b) addBoundaries(b);
+  if (b) { addBoundaries(b); setupMyTown(); }
   else console.warn('No boundary source responded; borders layer hidden.');
 });
 

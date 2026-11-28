@@ -80,6 +80,11 @@
   <div id="status" role="status">Loading statistics…</div>
 
   <div id="content" hidden>
+    <section class="card" id="mytown" style="margin-bottom:18px;" hidden>
+      <h2 id="h-mytown">Your town</h2>
+      <p id="mytown-text" style="margin:0"></p>
+    </section>
+
     <div class="kpis">
       <div class="card kpi"><div class="n" id="k7"></div><div class="l">calls, last 7 days</div></div>
       <div class="card kpi"><div class="n" id="kchg"></div><div class="l" id="kchgl">change from the week before</div></div>
@@ -163,6 +168,18 @@
     } else {
       chg.textContent = (t.change_percent > 0 ? '+' : '') + t.change_percent + '%';
       chg.className = 'n ' + (t.change_percent > 0 ? 'up' : 'down');
+    }
+    var mt = d.my_town, mtBox = document.getElementById('mytown'), mtText = document.getElementById('mytown-text');
+    if (mt) {
+      mtBox.hidden = false;
+      mtText.textContent = mt.count === null
+        ? mt.name + ' had fewer than ' + d.min_count + ' calls in the last ' + d.window_days + ' days, so no figure is shown.'
+        : mt.name + ': ' + mt.count.toLocaleString() + ' calls in the last ' + d.window_days + ' days, ' +
+          'number ' + mt.rank + ' of ' + mt.of + ' towns by call count.';
+    } else {
+      mtBox.hidden = false;
+      document.getElementById('h-mytown').textContent = 'Your town';
+      mtText.innerHTML = 'Pick your town in <a href="/">Settings on the home page</a> to see its figures here.';
     }
     bars(document.getElementById('service'), d.by_service, serviceColor);
     bars(document.getElementById('town'), d.by_town, townColor);

@@ -11,6 +11,7 @@ test for the few candidates. 49 shapes, so a lookup takes well under a milliseco
 """
 import json
 import os
+import re
 
 _PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "delco_municipalities.json")
 _shapes = None
@@ -47,6 +48,15 @@ def _in_polygon(x, y, rings):
     if not _in_ring(x, y, rings[0]):
         return False
     return not any(_in_ring(x, y, hole) for hole in rings[1:])
+
+
+def norm_name(name):
+    """A comparison key that treats "Upper Darby Twp", "Upper Darby Township" and
+    "UPPER DARBY TOWNSHIP" alike but keeps Chester City, Chester Township and
+    Chester Heights Borough apart."""
+    s = re.sub(r"\b(twp|township)\b\.?", "township", (name or "").lower())
+    s = re.sub(r"\b(boro|borough)\b\.?", "borough", s)
+    return re.sub(r"[^a-z]", "", s)
 
 
 def municipality_names():

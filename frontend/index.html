@@ -416,6 +416,11 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .my-town-bar { min-height: 2.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; margin-bottom: 0.9rem; font-size: 0.9rem; color: var(--ink-soft); }
 .my-town-bar strong { color: var(--ink); }
 .my-town-bar [hidden] { display: none !important; }
+.news-town { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1.1rem; margin-bottom: 1rem; }
+.news-town[hidden] { display: none; }
+.news-town h3 { margin: 0 0 0.35rem; font-size: 1.05rem; }
+.news-town ul { margin: 0.3rem 0 0.5rem; padding-left: 1.1rem; font-size: 0.92rem; }
+.news-town .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.92rem; }
 .filter { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; }
 .filter input, .filter select { padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-weight: 400; min-width: 11rem; }
 .result-count { font-size: 0.9rem; color: var(--ink-soft); margin-top: 0.85rem; }
@@ -913,6 +918,8 @@ a.tile { line-height: normal; }
         <h2>News</h2>
         <p class="muted prose-measure">Live scores from Philadelphia sports teams and links to local news sites.</p>
       </div>
+
+      <div class="news-town" id="news-town" hidden></div>
 
       <ul class="visually-hidden" id="chyron-a11y-list"></ul>
       <div class="chyron" aria-hidden="true" id="chyron" hidden>
@@ -1565,7 +1572,39 @@ a.tile { line-height: normal; }
       saveAccountTown(localTown());
     }
   }
+  function renderNewsTown() {
+    var box = document.getElementById('news-town');
+    if (!box) return;
+    var town = getMyTown();
+    if (!town) { box.hidden = true; box.textContent = ''; return; }
+    function link(text, href, ext) {
+      var a = document.createElement('a'); a.textContent = text; a.href = href;
+      if (ext) { a.target = '_blank'; a.rel = 'noopener'; }
+      return a;
+    }
+    var h = document.createElement('h3'); h.textContent = 'Your town: ' + town;
+    var links = document.createElement('div'); links.className = 'links';
+    links.appendChild(link('Search news about ' + town, 'https://news.google.com/search?q=' + encodeURIComponent(town + ' Pennsylvania'), true));
+    var list = document.createElement('ul'); list.hidden = true;
+    box.textContent = ''; box.appendChild(h); box.appendChild(list); box.appendChild(links); box.hidden = false;
+    if (!hasFullAccess()) return;
+    fetch('/api/meetings/town?town=' + encodeURIComponent(town), { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.found || getMyTown() !== town) return;
+        (d.next || []).forEach(function (m) {
+          var li = document.createElement('li');
+          li.textContent = 'Next meeting: ' + m.date + ' \u00b7 ' + m.label + ' \u00b7 ' + (m.time || 'time not listed') + (m.expected ? ' (expected)' : '');
+          list.appendChild(li);
+        });
+        list.hidden = !list.children.length;
+        links.appendChild(link('All meetings for ' + town, '/meetings/#' + d.anchor, false));
+        if (d.website) links.appendChild(link('Town website', d.website, true));
+      })
+      .catch(function () {});
+  }
   function renderMyTownBar() {
+    renderNewsTown();
     var saved = getMyTown();
     var chosen = document.getElementById('f-town').value;
     var text = document.getElementById('my-town-text');

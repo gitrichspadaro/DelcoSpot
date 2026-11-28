@@ -110,6 +110,7 @@ def build_stats(now_utc=None):
         },
         "by_service": _visible(services),
         "by_town": by_town,
+        "_town_counts": [{"name": n, "count": c} for n, c in towns.most_common() if c >= MIN_COUNT],
         "by_incident_type": _visible(types)[:TOP_N],
         "by_hour_eastern": [{"hour": h, "count": hours.get(h, 0)} for h in range(24)],
         "daily": daily,
@@ -146,10 +147,32 @@ def dispatch_stats():
         resp.status_code = 401
         resp.headers["Cache-Control"] = "private, no-store"
         return resp
-    resp = jsonify(cached_stats())
+    data = dict(cached_stats())
+    all_towns = data.pop("_town_counts", [])
+    data["my_town"] = _my_town(all_towns)
+    resp = jsonify(data)
     resp.headers["Cache-Control"] = "private, no-store"
     resp.headers["Vary"] = "Cookie"
     return resp
+
+
+def _my_town(all_towns):
+    """The signed-in member's saved town with its 30-day count and rank, merging the
+    feed's spelling variants. None when no town is saved or it has fewer than MIN_COUNT calls."""
+    from municipality import norm_name
+    mine = (current_user.town or "").strip()
+    if not mine:
+        return None
+    merged = {}
+    for t in all_towns:
+        k = norm_name(t["name"])
+        merged[k] = merged.get(k, 0) + t["count"]
+    key = norm_name(mine)
+    count = merged.get(key, 0)
+    if count < MIN_COUNT:
+        return {"name": mine, "count": None, "rank": None, "of": len(merged)}
+    rank = 1 + sum(1 for c in merged.values() if c > count)
+    return {"name": mine, "count": count, "rank": rank, "of": len(merged)}
 
 
 @stats_bp.get("/stats/")

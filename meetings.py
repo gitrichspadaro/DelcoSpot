@@ -21,7 +21,7 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 
-from flask import Blueprint, Response
+from flask import Blueprint, Response, jsonify, request
 from flask_login import current_user
 
 from stats import _to_eastern
@@ -168,6 +168,29 @@ def soon(today, days=SOON_DAYS):
     return rows
 
 
+def next_meetings(b, today, n=3):
+    """The next n calculated meetings for one body: (date, label, time, expected)."""
+    rows = []
+    for r in b.get("rules", []):
+        for d in upcoming(r, today, b.get("skip_months", ()), count=n):
+            rows.append((d, r["label"], r.get("time"), not _confirmed(b, d)))
+    rows.sort(key=lambda x: x[0])
+    return rows[:n]
+
+
+def _mine_card(b, today):
+    nxt = next_meetings(b, today)
+    if nxt:
+        items = "".join(f"<li>{escape(_fmt(d))} &middot; {escape(l)} &middot; {escape(t or 'time not listed')}"
+                        f"{' <span class=exp>expected</span>' if e else ''}</li>" for d, l, t, e in nxt)
+        body = f"<ul>{items}</ul>"
+    else:
+        body = "<p class='sm'>No dates are calculated for this town. See its entry below.</p>"
+    return (f'<section class="mine"><h2>Your town: {escape(b["town"])}</h2>{body}'
+            f'<p class="sm"><a href="#{anchor(b["town"])}">Full schedule and details</a> &middot; '
+            f'change your town in Settings on the <a href="/">home page</a></p></section>')
+
+
 def _card(b, today):
     label, cls = STATUS.get(b["status"], STATUS["unverified"])
     if b.get("changed"):
@@ -208,12 +231,12 @@ EXTRA_CSS = """<style>
 .note2{font-size:14px;margin:10px 0 4px}.badge{font-family:'Public Sans','Public Sans Fallback',system-ui,sans-serif;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;vertical-align:middle;margin-left:6px;white-space:nowrap}
 .badge.ok{background:#E3F1E6;color:#17552A}.badge.part{background:#EEF1F6;color:#34465E}.badge.no{background:#ECECEC;color:#555}.badge.chg{background:#FBF0D6;color:#7A5200}
 .exp{font-size:12px;color:var(--soft);border:1px solid var(--border);border-radius:99px;padding:0 6px;margin-left:4px;white-space:nowrap}
-.mt table td:first-child{width:55%}.jump{columns:3;column-gap:24px;padding-left:18px;font-size:15px}
+.mine{background:var(--surface);border:1px solid var(--green);border-radius:10px;padding:4px 18px 12px;margin:18px 0}.mine h2{margin:12px 0 6px}.mine ul{margin:6px 0;padding-left:18px}.mt table td:first-child{width:55%}.jump{columns:3;column-gap:24px;padding-left:18px;font-size:15px}
 @media(max-width:640px){.jump{columns:2}}
 </style>"""
 
 
-def render_page(today=None):
+def render_page(today=None, my_town=None):
     today = today or today_et()
     data = load()
     bodies = sorted(effective_bodies(), key=lambda b: b["town"])
@@ -221,6 +244,10 @@ def render_page(today=None):
         f'<tr><td>{escape(_fmt(d))}{_exp(b, d)}</td><td><a href="#{anchor(b["town"])}">{escape(b["town"])}</a></td>'
         f'<td>{escape(r["label"])}</td><td>{escape(r.get("time") or "time not listed")}</td></tr>'
         for d, b, r in soon(today))
+    mine = next((b for b in bodies if b["town"] == (my_town or "")), None)
+    mine_html = (_mine_card(mine, today) if mine else
+                 '<section class="mine"><h2>Your town</h2><p class="sm">Pick your town in Settings on the '
+                 '<a href="/">home page</a> and its next meetings appear here first.</p></section>')
     soon_html = (f"<h2>In the next {SOON_DAYS} days</h2><table><thead><tr><th>Date</th><th>Town</th>"
                  f"<th>Meeting</th><th>Time</th></tr></thead><tbody>{soon_rows}</tbody></table>"
                  if soon_rows else "")
@@ -230,7 +257,7 @@ def render_page(today=None):
             f'<p class="lede">When the governing board of each of Delaware County\'s 49 municipalities meets. '
             f"Dates are worked out from each town's regular schedule, so a date marked "
             f"<em>expected</em> follows the usual pattern and may be moved or cancelled. Check the town's "
-            f"own notice before you go.</p>{soon_html}"
+            f"own notice before you go.</p>{mine_html}{soon_html}"
             f'<h2>All municipalities</h2><ul class="jump">{jump}</ul>'
             f'{"".join(_card(b, today) for b in bodies)}'
             f'<p class="note">Schedules were last reviewed by hand {checked.strftime("%B")} {checked.day}, {checked.year}, mainly from the '
@@ -256,10 +283,25 @@ def render_gate():
 def meetings_page():
     # Registered accounts only. Guests aren't signed in on the server, so they get the prompt too.
     if current_user.is_authenticated:
-        resp = Response(render_page(), mimetype="text/html")
+        resp = Response(render_page(my_town=current_user.town), mimetype="text/html")
     else:
         resp = Response(render_gate(), mimetype="text/html")
     # Per-visitor content: never let a shared cache serve it to someone else.
     resp.headers["Cache-Control"] = "private, no-store"
     resp.headers["Vary"] = "Cookie"
+    return resp
+
+
+@meetings_bp.get("/api/meetings/town")
+def my_town_meetings():
+    """The signed-in member's town with its next meetings, for the home page's News card."""
+    if not current_user.is_authenticated:
+        return jsonify({"error": "Log in to see meetings."}), 401
+    town = (request.args.get("town") or current_user.town or "").strip()
+    b = next((x for x in effective_bodies() if x["town"].lower() == town.lower()), None)
+    resp = jsonify({"town": town, "found": bool(b),
+                    "website": (b or {}).get("website"), "anchor": anchor(b["town"]) if b else None,
+                    "next": [{"date": _fmt(d), "label": l, "time": t, "expected": e}
+                             for d, l, t, e in (next_meetings(b, today_et()) if b else [])]})
+    resp.headers["Cache-Control"] = "private, no-store"
     return resp
