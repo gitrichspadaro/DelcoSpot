@@ -239,7 +239,6 @@ def create_app():
             ("/stats/", date.today().isoformat(), "daily"),
             ("/map/", _filedate("map", "index.html"), "monthly"),
             ("/town/", date.today().isoformat(), "daily"),
-            ("/meetings/", date.today().isoformat(), "weekly"),
         ]
         from travel import PUBLIC as travel_public
         if travel_public:

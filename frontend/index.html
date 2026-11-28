@@ -1375,7 +1375,7 @@ a.tile { line-height: normal; }
     } else {
       el.innerHTML =
         '<span class="account-chip"><span>' + escapeHtml(state.name) + '</span></span>' +
-        (state.isGuest ? '' : '<button class="btn btn-ghost btn-sm" data-action="open-settings">Settings</button>') +
+        (state.isGuest ? '' : '<a class="btn btn-ghost btn-sm" href="/meetings/">Meetings</a><button class="btn btn-ghost btn-sm" data-action="open-settings">Settings</button>') +
         '<button class="btn btn-ghost btn-sm" data-action="logout">Log out</button>';
       $('[data-action="logout"]', el).addEventListener('click', function () { handleAppAction('logout'); });
       var st = $('[data-action="open-settings"]', el);

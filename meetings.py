@@ -21,6 +21,7 @@ from datetime import date, datetime, timedelta, timezone
 from html import escape
 
 from flask import Blueprint, Response
+from flask_login import current_user
 
 from stats import _to_eastern
 from towns import _page
@@ -189,11 +190,27 @@ def render_page(today=None):
     return _page("Delaware County municipal meeting schedule · DelcoSpot",
                  "When council, commissioners and supervisors meet in all 49 Delaware County, PA municipalities, "
                  "with the next dates and links to each town.",
-                 "/meetings/", body, current="/meetings/", extra_head=EXTRA_CSS)
+                 "/meetings/", body, current="/meetings/", extra_head=EXTRA_CSS, indexable=False)
+
+
+def render_gate():
+    """What a visitor who isn't signed in sees: a prompt, never the schedule."""
+    body = ("<h1>Local government meetings</h1>"
+            '<p class="lede">The meeting schedule for Delaware County\'s 49 municipalities is for DelcoSpot members. '
+            "It is free: log in or create an account on the home page, then come back to this page.</p>"
+            '<a class="cta" href="/">Log in or sign up</a>')
+    return _page("Meeting schedule for members · DelcoSpot", "Members-only meeting schedule.",
+                 "/meetings/", body, indexable=False)
 
 
 @meetings_bp.get("/meetings/")
 def meetings_page():
-    resp = Response(render_page(), mimetype="text/html")
-    resp.headers["Cache-Control"] = "public, max-age=3600"
+    # Registered accounts only. Guests aren't signed in on the server, so they get the prompt too.
+    if current_user.is_authenticated:
+        resp = Response(render_page(), mimetype="text/html")
+    else:
+        resp = Response(render_gate(), mimetype="text/html")
+    # Per-visitor content: never let a shared cache serve it to someone else.
+    resp.headers["Cache-Control"] = "private, no-store"
+    resp.headers["Vary"] = "Cookie"
     return resp
