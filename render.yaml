@@ -49,3 +49,17 @@ services:
     schedule: "0 13 * * 1"
     buildCommand: pip install -r requirements.txt
     startCommand: python weekly_report.py
+
+  # Monthly meetings check (meetings_check.py): compares data/meetings.json with
+  # the county's Municipal Officials Directory and emails a list of anything to
+  # review (only when there is something). Create by hand in the Render
+  # dashboard (New -> Cron Job); this entry is documentation. 14:00 UTC on the
+  # 1st. Needs SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, REPORT_FROM and
+  # REPORT_TO (copy them from the weekly report job). No DATABASE_URL needed.
+  - type: cron
+    name: delcospot-meetings-check
+    env: python
+    plan: starter
+    schedule: "0 14 1 * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python meetings_check.py
