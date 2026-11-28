@@ -18,7 +18,7 @@ Gmail with an app password). Settings come from environment variables, never cod
     REPORT_FROM     the sender address, which the service must have verified
     REPORT_TO       where to send it; separate several addresses with commas
 
-Also needs DATABASE_URL, same as the web service. The email contains people's
+Also needs DATABASE_URL, same as the web service (the job refuses to run without it). The email contains people's
 names and email addresses: send it only to addresses you control.
 """
 import csv
@@ -85,6 +85,11 @@ def send(subject, body, csv_text):
 
 
 if __name__ == "__main__":
+    # Without DATABASE_URL the app quietly falls back to an empty local SQLite
+    # file, and this job would email a confident "0 total". Fail instead.
+    if not os.environ.get("DATABASE_URL"):
+        raise SystemExit("Not sent. DATABASE_URL is not set, so this job can't see the real "
+                         "database. Add it to this job's Environment in Render (same value as the web service).")
     app = create_app()
     with app.app_context():
         subject, body, csv_text = build_report()

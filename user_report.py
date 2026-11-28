@@ -10,6 +10,7 @@ in that cron job's Logs tab each run. Needs the same DATABASE_URL
 environment variable as delcospot-api; nothing is hardcoded here.
 """
 import csv
+import os
 import sys
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -63,6 +64,8 @@ def run():
 
 
 if __name__ == "__main__":
+    if not os.environ.get("DATABASE_URL"):
+        raise SystemExit("DATABASE_URL is not set, so this would read an empty local database, not the real one.")
     if "--csv" in sys.argv:
         run_all(as_csv=True)
     elif "--all" in sys.argv:
