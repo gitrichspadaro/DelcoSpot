@@ -38,6 +38,7 @@ import requests
 
 from app import create_app
 from models import db, Incident
+from municipality import town_for
 
 FEED_URL = "https://api.delcodispat.ch/api/d/pa/delco"
 REQUEST_TIMEOUT_SECONDS = 15
@@ -140,6 +141,10 @@ def group_pages_into_incidents(pages):
 
     for entry in grouped.values():
         entry["unit"] = ", ".join(entry.pop("units")) or None
+        # The feed sometimes leaves the municipality blank but still gives
+        # coordinates; work the town out from the map when it does.
+        if not entry["town"]:
+            entry["town"] = town_for(entry["latitude"], entry["longitude"]) or ""
         entry["town"] = entry["town"] or "Unknown"
 
     return grouped
