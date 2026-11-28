@@ -26,6 +26,7 @@ from listings import listings_bp
 from weather import weather_bp
 from stats import stats_bp
 from towns import towns_bp, indexable_slugs
+from meetings import meetings_bp
 from travel import travel_bp, health as travel_health
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN")
@@ -140,6 +141,7 @@ def create_app():
     app.register_blueprint(weather_bp)
     app.register_blueprint(stats_bp)
     app.register_blueprint(towns_bp)
+    app.register_blueprint(meetings_bp)
     app.register_blueprint(travel_bp)
 
     # The frontend is a single self-contained HTML file (no build step),
@@ -237,6 +239,7 @@ def create_app():
             ("/stats/", date.today().isoformat(), "daily"),
             ("/map/", _filedate("map", "index.html"), "monthly"),
             ("/town/", date.today().isoformat(), "daily"),
+            ("/meetings/", date.today().isoformat(), "weekly"),
         ]
         from travel import PUBLIC as travel_public
         if travel_public:

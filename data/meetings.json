@@ -1,0 +1,95 @@
+{
+  "checked": "2026-11-27",
+  "bodies": [
+    {
+      "town": "Upper Darby Township",
+      "body": "Township Council",
+      "status": "partial",
+      "location": "100 Garrett Road, Upper Darby",
+      "rules": [
+        {"label": "Committee meeting", "nth": 1, "weekday": 2, "time": "7:00 PM"},
+        {"label": "Council meeting", "nth": 3, "weekday": 2, "time": null}
+      ],
+      "notes": "Pattern taken from 2026 meeting dates (committee on the 1st Wednesday, council on the 3rd). The council meeting start time was not confirmed, and the first half hour is public comment under the Township charter.",
+      "source_label": "Township charter and published 2026 meeting dates",
+      "source_url": null
+    },
+    {
+      "town": "Haverford Township",
+      "body": "Board of Commissioners",
+      "status": "confirmed",
+      "location": "Municipal Services Building, 1014 Darby Rd., Havertown",
+      "confirmed_through": "2026-12-31",
+      "rules": [
+        {"label": "Work session", "nth": 1, "weekday": 0, "time": "7:00 PM"},
+        {"label": "Regular meeting", "nth": 2, "weekday": 0, "time": "7:00 PM"}
+      ],
+      "notes": "From the Board's 2026 meeting resolution. The December 14 meeting is the final budget and regular meeting. Dates after 2026 are the usual pattern, since the 2027 resolution is not out yet.",
+      "source_label": "Haverford Township 2026 meeting resolution",
+      "source_url": "https://www.havtwp.org/Document_Library/Resolutions/Boards_&_Commissions_Meeting_Resolution.pdf"
+    },
+    {
+      "town": "Chester City",
+      "body": "City Council",
+      "status": "partial",
+      "location": "One Fourth Street, Chester",
+      "rules": [],
+      "text_rules": [
+        "Council meets Wednesdays at 10:00 AM",
+        "Deliberative sessions are held Mondays at 2:00 PM"
+      ],
+      "notes": "Which Wednesdays and Mondays are meeting days was not confirmed, so no dates are calculated. Check the city's published schedule before you go.",
+      "source_label": "City of Chester meeting notices",
+      "source_url": null
+    },
+    {
+      "town": "Ridley Township",
+      "body": "Board of Commissioners",
+      "status": "confirmed",
+      "location": "Garling Hall, 100 E. MacDade Blvd., Folsom",
+      "skip_months": [11, 12],
+      "rules": [
+        {"label": "Public forum, then regular meeting", "nth": 4, "weekday": 2, "time": "6:00 PM"},
+        {"label": "Workshop (the Thursday before)", "nth": 4, "weekday": 2, "offset_days": -6, "time": "6:00 PM"}
+      ],
+      "notes": "The public forum opens at 6:00 PM and the regular meeting follows right after. November and December meetings are normally moved earlier for the holidays, so those dates are not calculated.",
+      "source_label": "Ridley Township agenda and minutes",
+      "source_url": "https://www.ridleytwp.org/agenda-and-minutes"
+    },
+    {
+      "town": "Concord Township",
+      "body": "Township Council",
+      "status": "partial",
+      "location": null,
+      "rules": [
+        {"label": "Council meeting", "nth": 1, "weekday": 1, "time": null}
+      ],
+      "notes": "Meets on the first Tuesday of the month, based on 2026 meeting dates (Feb 3, Mar 3, Apr 7, May 5, Jun 2, Jul 7). Start time and room were not confirmed. Residents can send questions ahead of a meeting to PublicComment@concordtownship.org.",
+      "source_label": "Concord Township website",
+      "source_url": "https://www.concordtownship.org"
+    },
+    {
+      "town": "Marple Township",
+      "body": "Board of Commissioners",
+      "status": "partial",
+      "location": null,
+      "skip_months": [1],
+      "rules": [
+        {"label": "Work session and regular meeting", "nth": 2, "weekday": 0, "time": null}
+      ],
+      "notes": "Meetings were on the second Monday in February and March 2026, with the work session first. The January meeting is the reorganization, held on the first Monday. Start times change from month to month (the February 2026 work session was moved to 5:30 PM), so check the agenda.",
+      "source_label": "Marple Township agenda center",
+      "source_url": "https://marpletwp.com/AgendaCenter"
+    },
+    {
+      "town": "Prospect Park Borough",
+      "body": "Borough Council",
+      "status": "unverified",
+      "location": null,
+      "rules": [],
+      "notes": "We could not find a published schedule for Prospect Park Borough, so none is shown. Contact Borough Hall or use the county directory for contact details.",
+      "source_label": "Delaware County municipal directory",
+      "source_url": "https://www.delcopa.gov/MunicipalOfficialsDirectory"
+    }
+  ]
+}
