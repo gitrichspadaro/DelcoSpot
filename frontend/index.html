@@ -236,7 +236,7 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 }
 .skip-link:focus { top: 1rem; }
 
-@media (max-width: 860px) {
+@media (max-width: 1200px) {
   .nav-burger { display: block; }
   .nav-links {
     display: none; position: absolute; left: 0; right: 0; top: 4.25rem; background: var(--slate-900);
@@ -559,7 +559,15 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .weather-badge-header:hover { background: var(--paper); border-color: var(--slate); }
 .tile { color: var(--ink); text-decoration: none; }
 .tile.tile-feature { color: #fff; }
-@media (max-width: 860px) {
+@media (min-width: 1201px) {
+  /* keep the whole row on one line, with room for Stats and the account name */
+  .header-inner { gap: 1rem; }
+  .nav-links { gap: 1.05rem; }
+  .nav-links > .nav-link { font-size: 0.9rem; white-space: nowrap; }
+  .weather-badge-header { white-space: nowrap; margin-right: 0; }
+  .nav-auth { margin-left: 0.25rem; }
+}
+@media (max-width: 1200px) {
   .nav-links { background: var(--surface); border-bottom: 1px solid var(--border); }
   .site-header .nav-link { border-bottom: 1px solid var(--border); }
 }
@@ -610,6 +618,7 @@ a.tile { line-height: normal; }
       <a href="#" class="nav-link" data-target="news">News</a>
       <a href="#" class="nav-link" data-target="chat">Chat</a>
       <a href="/map/" class="nav-link">Map</a>
+      <a href="/ride/" class="nav-link">Delco Bike Game</a>
       <a href="/stats/" class="nav-link members-link" hidden>Stats</a>
       <!-- Hidden until real data is populated: Nightlife, Jobs, Real Estate -->
       <div class="nav-auth" id="nav-auth">
