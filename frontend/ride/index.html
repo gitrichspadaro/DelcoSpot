@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delco Bike Game: Ride Through Media, PA · DelcoSpot</title>
+<meta name="description" content="Ride a bike through a 3D Media, PA: real streets, hills and buildings, in your browser.">
+<link rel="canonical" href="https://www.delcospot.com/ride/">
+<meta name="theme-color" content="#1D6B32">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DelcoSpot">
+<meta property="og:title" content="Delco Bike Game: Ride Through Media, PA">
+<meta property="og:description" content="Ride a bike through a 3D Media, PA: real streets, hills and buildings, in your browser.">
+<meta property="og:url" content="https://www.delcospot.com/ride/">
+<meta property="og:image" content="https://www.delcospot.com/og.png">
+<link rel="stylesheet" href="/assets/fonts.css">
+<style>
+:root{--glass:rgba(24,22,32,.78);--edge:rgba(255,255,255,.16);--text:#f6f3f8;--soft:#cfc8d8;--amber:#f0c46b;--sans:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Source Serif 4',Georgia,serif}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#c9d9e4;color:var(--text);font:16px/1.45 var(--sans);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0;touch-action:none}
+button{font:600 16px var(--sans);color:var(--text);background:var(--glass);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation}
+button:hover{background:rgba(24,22,32,.92)}:focus-visible{outline:3px solid var(--amber);outline-offset:2px}#view:focus-visible{outline:0}
+.hud{display:none}.riding .hud{display:flex}
+#speed{position:fixed;left:16px;bottom:16px;align-items:flex-end;gap:14px;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:12px 18px}
+#speed b{font:600 46px/1 var(--serif);min-width:1.1em;text-align:right;font-variant-numeric:tabular-nums}#speed div{font-size:14px;color:var(--soft);line-height:1.4;min-width:92px}
+#street{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1d6b32;border:2px solid #f6f3f8;border-radius:8px;padding:6px 18px;font:600 18px var(--sans);white-space:nowrap}
+#map{position:fixed;right:16px;bottom:16px;width:168px;height:168px;border-radius:50%;border:2px solid var(--edge)}
+#tools{position:fixed;top:16px;right:16px;gap:8px}
+#say{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:var(--glass);padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}#say.on{opacity:1}
+#bubble{position:fixed;left:0;top:0;max-width:min(330px,78vw);background:#fffdf6;color:#1c1923;font:600 19px/1.3 var(--sans);padding:11px 16px;border-radius:16px;border:2px solid #1c1923;opacity:0;pointer-events:none;text-align:center;z-index:2}#bubble.on{opacity:1}#bubble::after{content:'';position:absolute;left:50%;bottom:-9px;width:14px;height:14px;background:inherit;border:solid #1c1923;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}body:not(.riding) #bubble{display:none}
+#src{position:fixed;left:50%;bottom:6px;transform:translateX(-50%);font-size:13px;color:#fff;background:rgba(24,22,32,.55);padding:1px 8px;border-radius:5px;white-space:nowrap}#src a,#src button{color:inherit;text-decoration:underline}#src button{all:unset;cursor:pointer;text-decoration:underline;color:#fff}#src button:focus-visible{outline:3px solid var(--amber)}
+#pads{position:fixed;inset:auto 0 28px 0;justify-content:space-between;padding:0 14px;pointer-events:none}#pads div{display:flex;gap:10px;align-items:flex-end}#pads button{pointer-events:auto;width:72px;height:72px;padding:0;font-size:15px;border-radius:50%;touch-action:none}#pads button.big{width:88px;height:88px}#pads .acts{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:end}#pads button.on{background:var(--amber);color:#1c1923}#pads svg{width:30px;height:30px;display:block;margin:auto}
+@media(hover:hover) and (pointer:fine){.riding #pads{display:none}}
+@media(hover:none),(pointer:coarse){#speed{left:14px;top:68px;bottom:auto;padding:8px 14px;gap:10px}#speed b{font-size:34px}#speed div{min-width:0}#map{top:68px;bottom:auto;right:14px;width:112px;height:112px}#street{top:auto;bottom:214px;font-size:16px}#pads [data-hold=wheelie]{font-size:14px}#say{top:196px}#menu .keys{display:none}#tools{top:14px;right:14px}}
+#menu{position:fixed;inset:0;display:flex;align-items:center;padding:clamp(16px,5vw,72px);background:linear-gradient(90deg,rgba(24,22,32,.72),rgba(24,22,32,.18) 62%,transparent);overflow:auto}
+#menu>div{max-width:560px;margin:auto 0}h1{font:600 clamp(42px,7vw,64px)/1 var(--serif);letter-spacing:-.01em}#menu p{margin:10px 0 16px;font-size:17px;color:#ece7f0}
+#menu p.pc{font-size:15px;margin:0 0 14px;padding:8px 12px;border-left:4px solid var(--amber);background:rgba(24,22,32,.6);border-radius:0 8px 8px 0}@media(hover:none),(pointer:coarse){#menu p.pc{font-size:17px;background:var(--amber);color:#1c1923}}.home{display:inline-block;color:#f6f3f8;font-weight:600;padding:6px 0;margin-bottom:0}.home:hover{color:var(--amber)}fieldset{border:0;padding:0;margin-bottom:12px}.half{display:inline-block;vertical-align:top;margin-right:18px}legend{font-weight:600;margin-bottom:8px;padding:0}label{display:inline-block;margin:0 6px 8px 0;cursor:pointer}label input{position:absolute;opacity:0}label span{display:flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--edge);border-radius:10px;background:var(--glass)}label input:checked+span{background:#f6f3f8;color:#1c1923;font-weight:600}label input:focus-visible+span{outline:3px solid var(--amber);outline-offset:2px}
+#go{display:block;background:var(--amber);color:#1c1923;border:0;font-size:19px;min-height:54px;padding:0 30px}#go:hover{background:#ffd98a}#go:disabled{background:#8d8577;cursor:wait}
+@media(max-height:780px) and (min-width:700px){#menu{padding-block:20px}h1{font-size:46px}#menu p{margin:6px 0 10px;font-size:16px}fieldset{margin-bottom:6px}legend{margin-bottom:5px}label{margin-bottom:5px}}#load{display:block;margin-top:12px;color:var(--soft)}.keys{margin-top:22px;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:15px;color:#ece7f0}.keys dt{font-weight:600}
+dialog{margin:auto;max-width:520px;background:#1c1923;color:var(--text);border:1px solid var(--edge);border-radius:14px;padding:24px}dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{font:600 28px var(--serif);margin-bottom:10px}dialog p{margin-bottom:12px}dialog a{color:var(--amber)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="-1" aria-label="3D view of Media, Pennsylvania"></canvas>
+<div id="street" class="hud" aria-live="off">State Street</div>
+<div id="tools" class="hud"><button id="cam" title="Change camera (C)">Camera</button><button id="fix" title="Back to the street (R)">Reset</button><button id="pause" title="Pause (Esc)">Menu</button></div>
+<div id="speed" class="hud"><b id="mph">0</b><div>mph<br><span id="hill">Flat</span><br><span id="dist">0.00 mi</span></div></div>
+<canvas id="map" class="hud" width="336" height="336" aria-label="Map of the streets around you"></canvas>
+<div id="pads" class="hud"><div><button data-hold="left" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4 7 12l8 8"/></svg></button><button data-hold="right" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4 8 8-8 8"/></svg></button></div><div class="acts"><button data-hold="wheelie">Wheelie</button><button data-hold="jump">Jump</button><button data-hold="brake">Brake</button><button class="big" data-hold="go">Pedal</button></div></div>
+<div id="say" role="status"></div>
+<div id="bubble" aria-live="polite"></div>
+<div id="menu"><div>
+<a class="home" href="/">← DelcoSpot home</a>
+<h1>Bike Delco</h1>
+<p>Ride through Media on its real streets and hills, past the courthouse, the theater and homes with their real roof shapes. Watch for the trolley on State Street, and for people crossing.</p>
+<p class="pc"><strong>Made for PC only.</strong> Designed for a desktop or laptop computer with a keyboard, not for phone or tablet browsers.</p>
+<fieldset><legend>Start from</legend>
+<label><input type="radio" name="start" value="state" checked><span>State Street</span></label><label><input type="radio" name="start" value="court"><span>Courthouse</span></label><label><input type="radio" name="start" value="prov"><span>Providence Road</span></label><label><input type="radio" name="start" value="station"><span>Media Station</span></label></fieldset>
+<fieldset><legend>Time of day</legend><label><input type="radio" name="time" value="day" checked><span>Day</span></label><label><input type="radio" name="time" value="sunset"><span>Sunset</span></label><label><input type="radio" name="time" value="night"><span>Night</span></label></fieldset>
+<fieldset class="half"><legend>Graphics</legend><label><input type="radio" name="gfx" value="high" checked><span>High</span></label><label><input type="radio" name="gfx" value="standard"><span>Standard</span></label></fieldset>
+<fieldset class="half"><legend>Voices and claps</legend><label><input type="radio" name="voice" value="on" checked><span>On</span></label><label><input type="radio" name="voice" value="off"><span>Off</span></label></fieldset>
+<button id="go" disabled>Loading</button><span id="load" role="status">Unpacking the map</span>
+<dl class="keys"><dt>W or ↑</dt><dd>Pedal (hold Shift to sprint)</dd><dt>A D or ← →</dt><dd>Steer</dd><dt>S or ↓</dt><dd>Brake, then back up</dd><dt>Space</dt><dd>Jump</dd><dt>Alt or Q</dt><dd>Hold for a wheelie</dd><dt>C</dt><dd>Change camera</dd><dt>R</dt><dd>Back to the nearest street</dd><dt>T</dt><dd>Day, sunset or night</dd><dt>G</dt><dd>High or Standard graphics</dd></dl>
+</div></div>
+<div id="src">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture, USGS · <button id="credits-open">Credits</button></div>
+<dialog id="credits"><h2>Credits</h2>
+<p>Streets, paths, parks and many building outlines: © OpenStreetMap contributors, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>, through <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>. Other building outlines: Microsoft ML Buildings.</p>
+<p>Hills, building heights and trees: U.S. Geological Survey 3D Elevation Program, Pennsylvania 17-County 2024 lidar.</p>
+<p>Brick, stone, plaster, gravel, asphalt, concrete and grass textures: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0).</p>
+<p>The courthouse, Media Theatre and old bank are simplified models, sized from the lidar and drawn from photographs. Marquee wording, parked cars, lamps, the trolley's timing, and the people and what they say are made up. Not affiliated with SEPTA, the theater or the county.</p>
+<p>3D engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT License).</p>
+<p>Roof shapes and heights are measured. Street widths, sidewalks, wall materials, colors, windows, doors, shop fronts and tree types are approximations. This is not a navigation tool.</p>
+<button id="credits-close">Close</button></dialog>
+<script src="media-data.js"></script>
+<script src="textures.js"></script>
+<script src="ride.js"></script>
+</body>
+</html>
