@@ -560,10 +560,11 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .tile { color: var(--ink); text-decoration: none; }
 .tile.tile-feature { color: #fff; }
 @media (min-width: 1201px) {
-  /* keep the whole row on one line, with room for Stats and the account name */
-  .header-inner { gap: 1rem; }
+  /* room for the whole row, including the extra buttons members get */
+  .header-inner { gap: 1rem; max-width: 1400px; }
   .nav-links { gap: 1.05rem; }
-  .nav-links > .nav-link { font-size: 0.9rem; white-space: nowrap; }
+  .nav-links > .nav-link { font-size: 0.9rem; line-height: 1.35; }
+  .nav-auth .btn { white-space: nowrap; }
   .weather-badge-header { white-space: nowrap; margin-right: 0; }
   .nav-auth { margin-left: 0.25rem; }
 }
@@ -1233,6 +1234,17 @@ a.tile { line-height: normal; }
     if (g) g.hidden = hasFullAccess();
   }
 
+  // The bike game's sign-in page links here as /?ride=login or /?ride=signup:
+  // open that window, then go back to the game once signed in.
+  var rideReturn = '';
+  try { rideReturn = new URLSearchParams(location.search).get('ride') || ''; } catch (e) {}
+  if (rideReturn !== 'login' && rideReturn !== 'signup') rideReturn = '';
+  function returnToRide() {
+    if (!rideReturn || !hasFullAccess()) return false;
+    location.replace('/ride/');
+    return true;
+  }
+
   function onAuthChanged() {
     syncDispatchGate();
     renderAuthUI();
@@ -1285,6 +1297,7 @@ a.tile { line-height: normal; }
         state.loggedIn = true; state.isGuest = false; state.name = res.data.name;
         state.accountTown = res.data.town || '';
         syncAccountTown();
+        if (returnToRide()) return;
         if (state.accountTown) myTownApplied = false;  // apply the account's town on the reload below
         onAuthChanged();
         closeModal();
@@ -1326,6 +1339,7 @@ a.tile { line-height: normal; }
             return;
           }
           state.loggedIn = true; state.isGuest = false; state.name = loginRes.data.name;
+          if (returnToRide()) return;
           document.getElementById('signup-done-heading').textContent = 'Welcome, ' + state.name.split(' ')[0] + '.';
           document.getElementById('signup-done-message').textContent = 'Your account is ready to go.';
           onAuthChanged();
@@ -2273,6 +2287,9 @@ a.tile { line-height: normal; }
     initA11y();
     initModal();
     checkSession().then(function () {
+      if (returnToRide()) return;
+      if (rideReturn === 'login') openModal('login');
+      if (rideReturn === 'signup') { openModal('signup-1'); loadSignupCaptcha(); }
       syncDispatchGate();
       renderAuthUI();
       renderDispatch(); // fetches real incident data and updates the home ticker once loaded

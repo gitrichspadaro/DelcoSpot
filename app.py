@@ -8,7 +8,7 @@ Checklist items get built out.
 """
 import os
 import secrets
-from flask import Flask, Response, abort, jsonify, redirect, send_from_directory
+from flask import Flask, Response, jsonify, redirect, send_from_directory
 from flask_login import LoginManager
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -27,6 +27,7 @@ from weather import weather_bp
 from stats import stats_bp
 from towns import towns_bp, indexable_slugs
 from meetings import meetings_bp
+from ride import ride_bp
 from travel import travel_bp, health as travel_health
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN")
@@ -142,6 +143,7 @@ def create_app():
     app.register_blueprint(stats_bp)
     app.register_blueprint(towns_bp)
     app.register_blueprint(meetings_bp)
+    app.register_blueprint(ride_bp)
     app.register_blueprint(travel_bp)
 
     # The frontend is a single self-contained HTML file (no build step),
@@ -168,31 +170,6 @@ def create_app():
     @app.get("/map/")
     def map_page():
         response = send_from_directory(map_dir, "index.html")
-        response.headers["Cache-Control"] = "no-cache"
-        return response
-
-    # Delco Bike Game: a separate self-contained page in frontend/ride/.
-    # /ride redirects to /ride/ so the page's relative script paths resolve.
-    ride_dir = os.path.join(frontend_dir, "ride")
-    ride_files = {"ride.js", "media-data.js", "textures.js"}
-
-    @app.get("/ride")
-    def ride_redirect():
-        return redirect("/ride/", code=301)
-
-    @app.get("/ride/")
-    def ride_page():
-        response = send_from_directory(ride_dir, "index.html")
-        response.headers["Cache-Control"] = "no-cache"
-        return response
-
-    @app.get("/ride/<name>")
-    def ride_file(name):
-        if name not in ride_files:
-            abort(404)
-        # no-cache: the browser keeps its copy (about 2.8 MB in all) but asks
-        # whether it changed, so a new version of the game shows up at once.
-        response = send_from_directory(ride_dir, name)
         response.headers["Cache-Control"] = "no-cache"
         return response
 
@@ -248,8 +225,7 @@ def create_app():
         # The main site is a single-page app -- Dispatch/News/Chat are all sections
         # of the same document (#-routed client-side), not separate URLs
         # search engines can crawl independently, so there's exactly one
-        # real page to list there, plus the separate 3D map page at /map/
-        # and the bike game at /ride/.
+        # real page to list there, plus the separate 3D map page at /map/.
         # Nightlife/Jobs/Real Estate are hidden from navigation until they
         # have real data, so nothing new to add for those.
         # lastmod: the home and map pages use their file dates (i.e. the last
@@ -263,7 +239,6 @@ def create_app():
         pages = [
             ("/", _filedate("index.html"), "hourly"),
             ("/map/", _filedate("map", "index.html"), "monthly"),
-            ("/ride/", _filedate("ride", "index.html"), "monthly"),
             ("/town/", date.today().isoformat(), "daily"),
         ]
         from travel import PUBLIC as travel_public
