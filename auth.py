@@ -15,6 +15,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User
 from extensions import limiter
 from municipality import municipality_names
+from usage import is_admin
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
 
@@ -116,7 +117,8 @@ def login():
         return jsonify({"errors": {"login": "Incorrect email or password."}}), 401
 
     login_user(user)
-    return jsonify({"id": user.id, "name": user.name, "email": user.email, "town": user.town or ""}), 200
+    return jsonify({"id": user.id, "name": user.name, "email": user.email, "town": user.town or "",
+                    "is_admin": is_admin(user)}), 200
 
 
 @auth_bp.post("/logout")
@@ -134,6 +136,7 @@ def me():
         "name": current_user.name,
         "email": current_user.email,
         "town": current_user.town or "",
+        "is_admin": is_admin(current_user),
     }), 200
 
 

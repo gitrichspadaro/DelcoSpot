@@ -176,6 +176,7 @@ def _page(title, description, path, body, indexable=True, current=None, extra_he
 <nav>{nav}</nav></div></header>
 <main class="wrap">{body}</main>
 <footer class="wrap">&copy; DelcoSpot &middot; Dispatch data is a public summary and not an official record of any agency.</footer>
+<script src="/assets/usage.js" defer></script>
 </body></html>"""
 
 
