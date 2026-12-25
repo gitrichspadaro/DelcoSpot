@@ -29,6 +29,7 @@ from towns import towns_bp, indexable_slugs
 from meetings import meetings_bp
 from ride import ride_bp
 from travel import travel_bp, health as travel_health
+from usage import usage_bp
 
 SENTRY_DSN = os.environ.get("SENTRY_DSN")
 
@@ -130,7 +131,7 @@ def create_app():
         # Creates the users/incidents tables if they don't exist yet.
         # Fine for this early stage; once the schema is stabilizing,
         # switch to Flask-Migrate for real migrations instead.
-        db.create_all()
+        create_missing_tables()
         ensure_user_town_column()
 
     app.register_blueprint(auth_bp)
@@ -145,6 +146,7 @@ def create_app():
     app.register_blueprint(meetings_bp)
     app.register_blueprint(ride_bp)
     app.register_blueprint(travel_bp)
+    app.register_blueprint(usage_bp)
 
     # The frontend is a single self-contained HTML file (no build step),
     # served directly from this Flask app so the site and its API share
@@ -332,6 +334,25 @@ def create_app():
         1 / 0
 
     return app
+
+
+def create_missing_tables():
+    """create_all(), safe when several workers start at once.
+
+    On the first start after a new table is added, two processes can both see it
+    missing and both create it; the slower one gets an "already exists" error.
+    Trying again then finds the table there. A real problem still raises.
+    """
+    import time
+    from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
+    for attempt in range(3):
+        try:
+            db.create_all()
+            return
+        except (IntegrityError, OperationalError, ProgrammingError):
+            if attempt == 2:
+                raise
+            time.sleep(0.5)
 
 
 def ensure_user_town_column():

@@ -146,6 +146,22 @@ class Incident(db.Model):
         return f"<Incident {self.incident_type} @ {self.town}>"
 
 
+class PageView(db.Model):
+    """One opening of one page (see usage.py for exactly what is recorded)."""
+    __tablename__ = "page_views"
+
+    id = db.Column(db.Integer, primary_key=True)
+    # Made up by the browser for each view, so later updates find their row.
+    view_id = db.Column(db.String(40), nullable=False, unique=True)
+    # Random, and forgotten when the browser tab closes.
+    visit_id = db.Column(db.String(40), nullable=False)
+    # Blank for signed-out visitors.
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    page = db.Column(db.String(100), nullable=False, index=True)
+    started_at = db.Column(db.DateTime, nullable=False, index=True)  # naive UTC
+    active_seconds = db.Column(db.Integer, nullable=False, default=0)
+
+
 class MeetingSchedule(db.Model):
     """A meeting schedule the nightly/monthly sync found in the county directory
     that differs from data/meetings.json. One row per town; absence means the

@@ -220,7 +220,7 @@ main { display: block; }
 .nav-link { color: rgba(255,255,255,0.82); text-decoration: none; font-weight: 500; font-size: 0.95rem; padding: 0.35rem 0.1rem; border-bottom: 2px solid transparent; }
 .nav-link:hover { color: #fff; }
 .nav-link[aria-current="page"] { color: #fff; border-bottom-color: var(--amber); }
-.members-link[hidden] { display: none !important; }
+.members-link[hidden], #admin-usage-link[hidden] { display: none !important; }
 button.btn-outline.nav-link, a.btn-outline.nav-link {
   color: var(--slate); background: var(--surface); border-bottom-color: var(--slate);
 }
@@ -978,10 +978,12 @@ a.tile { line-height: normal; }
         <a href="/map/" class="nav-link">Map</a>
       <a href="/stats/" class="nav-link members-link" hidden>Stats</a>
       <a href="/town/" class="nav-link">Towns</a>
+      <a href="/admin/usage/" class="nav-link" id="admin-usage-link" hidden>Site usage</a>
         <!-- Hidden until real data is populated: Nightlife, Jobs, Real Estate -->
       </nav>
     </div>
     <p class="footer-note">&copy; <span id="footer-year"></span> DelcoSpot</p>
+    <p class="footer-note">DelcoSpot records which pages are opened and for how long. If you are signed in, this is linked to your account.</p>
   </div>
 </footer>
 
@@ -1028,6 +1030,7 @@ a.tile { line-height: normal; }
     <div class="modal-step" data-step="signup-1" hidden>
       <h2>Create your account</h2>
       <p class="modal-sub">Free, and takes a few seconds. Email and phone verification (3FA) is coming soon.</p>
+      <p class="modal-sub">While you are signed in, DelcoSpot records which pages you open and for how long, linked to your account.</p>
       <label class="field"><span>Full name</span><input type="text" id="signup-name" autocomplete="name"></label>
       <label class="field"><span>Email</span><input type="email" id="signup-email" autocomplete="email"></label>
       <label class="field"><span>Password</span><input type="password" id="signup-password" autocomplete="new-password"></label>
@@ -1055,6 +1058,7 @@ a.tile { line-height: normal; }
   </div>
 </div>
 
+<script src="/assets/usage.js"></script>
 <script>
 (function () {
   "use strict";
@@ -1062,6 +1066,7 @@ a.tile { line-height: normal; }
   var state = {
     loggedIn: false,
     isGuest: false,
+    isAdmin: false,
     name: '',
     accountTown: '',
     pendingSignup: {},
@@ -1096,6 +1101,7 @@ a.tile { line-height: normal; }
       a.setAttribute('aria-current', a.dataset.target === id ? 'page' : 'false');
     });
     setChatPolling(id === 'chat');
+    if (window.dsUsage) window.dsUsage.page(id);
     var heading = $('#' + id + ' h1, #' + id + ' h2');
     if (heading) {
       heading.setAttribute('tabindex', '-1');
@@ -1258,6 +1264,7 @@ a.tile { line-height: normal; }
       .then(function (data) {
         if (data) {
           state.loggedIn = true; state.isGuest = false; state.name = data.name;
+          state.isAdmin = !!data.is_admin;
           state.accountTown = data.town || '';
           syncAccountTown();
         }
@@ -1295,6 +1302,7 @@ a.tile { line-height: normal; }
           return;
         }
         state.loggedIn = true; state.isGuest = false; state.name = res.data.name;
+        state.isAdmin = !!res.data.is_admin;
         state.accountTown = res.data.town || '';
         syncAccountTown();
         if (returnToRide()) return;
@@ -1383,7 +1391,7 @@ a.tile { line-height: normal; }
     if (action === 'logout') {
       var wasGuest = state.isGuest;
       var finish = function () {
-        state.loggedIn = false; state.isGuest = false; state.name = '';
+        state.loggedIn = false; state.isGuest = false; state.isAdmin = false; state.name = '';
         state.accountTown = '';
         onAuthChanged();
         toast('Logged out.');
@@ -1399,6 +1407,7 @@ a.tile { line-height: normal; }
     var pitch = document.getElementById('signup-pitch');
     if (pitch) pitch.hidden = state.loggedIn && !state.isGuest;
     Array.prototype.forEach.call(document.querySelectorAll('.members-link'), function (a) { a.hidden = !(state.loggedIn && !state.isGuest); });
+    document.getElementById('admin-usage-link').hidden = !state.isAdmin;
     if (!state.loggedIn) {
       el.innerHTML = '<button class="btn btn-accent btn-sm" id="btn-login">Log in</button>' +
         '<button class="btn btn-accent btn-sm" id="btn-signup">Sign up</button>';
