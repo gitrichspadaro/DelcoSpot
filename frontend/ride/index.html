@@ -63,8 +63,9 @@ dialog{margin:auto;max-width:520px;background:#1c1923;color:var(--text);border:1
 <label><input type="radio" name="start" value="state" checked><span>State Street</span></label><label><input type="radio" name="start" value="court"><span>Courthouse</span></label><label><input type="radio" name="start" value="prov"><span>Providence Road</span></label><label><input type="radio" name="start" value="station"><span>Media Station</span></label></fieldset>
 <fieldset><legend>Time of day</legend><label><input type="radio" name="time" value="day" checked><span>Day</span></label><label><input type="radio" name="time" value="sunset"><span>Sunset</span></label><label><input type="radio" name="time" value="night"><span>Night</span></label></fieldset>
 <fieldset class="half"><legend>Graphics</legend><label><input type="radio" name="gfx" value="high" checked><span>High</span></label><label><input type="radio" name="gfx" value="standard"><span>Standard</span></label></fieldset>
-<fieldset class="half"><legend>Voices and claps</legend><label><input type="radio" name="voice" value="on" checked><span>On</span></label><label><input type="radio" name="voice" value="off"><span>Off</span></label></fieldset>
-<button id="go" disabled>Loading</button><span id="load" role="status">Unpacking the map</span>
+<fieldset class="half"><legend>Sound effects</legend><label><input type="radio" name="sfx" value="on" checked><span>On</span></label><label><input type="radio" name="sfx" value="off"><span>Off</span></label></fieldset>
+<fieldset class="half"><legend>Voices</legend><label><input type="radio" name="voice" value="on" checked><span>On</span></label><label><input type="radio" name="voice" value="off"><span>Off</span></label><label><input type="button" id="voicetest" value="Test"><span>Test voice</span></label></fieldset><p id="voicesay" role="status" style="margin:.2rem 0 .8rem;font-size:.85rem;opacity:.85;min-height:1.2em"></p>
+<button id="go" disabled>Loading</button><span id="load" role="status">Unpacking the map</span><small id="build" style="display:block;margin-top:.6rem;opacity:.7"></small>
 <dl class="keys"><dt>W or ↑</dt><dd>Pedal (hold Shift to sprint)</dd><dt>A D or ← →</dt><dd>Steer</dd><dt>S or ↓</dt><dd>Brake, then back up</dd><dt>Space</dt><dd>Jump</dd><dt>Alt or Q</dt><dd>Hold for a wheelie</dd><dt>C</dt><dd>Change camera</dd><dt>R</dt><dd>Back to the nearest street</dd><dt>T</dt><dd>Day, sunset or night</dd><dt>G</dt><dd>High or Standard graphics</dd></dl>
 </div></div>
 <div id="src">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, Overture, USGS · <button id="credits-open">Credits</button></div>
@@ -72,6 +73,7 @@ dialog{margin:auto;max-width:520px;background:#1c1923;color:var(--text);border:1
 <p>Streets, paths, parks and many building outlines: © OpenStreetMap contributors, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>, through <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>. Other building outlines: Microsoft ML Buildings.</p>
 <p>Hills, building heights and trees: U.S. Geological Survey 3D Elevation Program, Pennsylvania 17-County 2024 lidar.</p>
 <p>Brick, stone, plaster, gravel, asphalt, concrete and grass textures: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a> (CC0).</p>
+<p>People: <a href="https://quaternius.com" target="_blank" rel="noopener">Quaternius</a>, Universal Base Characters (CC0).</p>
 <p>The courthouse, Media Theatre and old bank are simplified models, sized from the lidar and drawn from photographs. Marquee wording, parked cars, lamps, the trolley's timing, and the people and what they say are made up. Not affiliated with SEPTA, the theater or the county.</p>
 <p>3D engine: <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> (MIT License).</p>
 <p>Roof shapes and heights are measured. Street widths, sidewalks, wall materials, colors, windows, doors, shop fronts and tree types are approximations. This is not a navigation tool.</p>
@@ -79,6 +81,7 @@ dialog{margin:auto;max-width:520px;background:#1c1923;color:var(--text);border:1
 <script src="/assets/usage.js"></script>
 <script src="media-data.js"></script>
 <script src="textures.js"></script>
+<script src="people-data.js"></script>
 <script src="ride.js"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@ from flask_login import current_user
 ride_bp = Blueprint("ride", __name__)
 
 RIDE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "frontend", "ride")
-RIDE_FILES = {"ride.js", "media-data.js", "textures.js"}
+RIDE_FILES = {"ride.js", "media-data.js", "textures.js", "people-data.js"}
 
 
 def _gate_page():
