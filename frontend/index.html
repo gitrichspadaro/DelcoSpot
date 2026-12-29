@@ -93,6 +93,7 @@ a { color: var(--slate); }
 
   --amber: #F0C46B;
   --amber-dark: #8A6416;
+  --control-border: #7A827D;
   --amber-tint: #FBF0DC;
 
   --brick: #A3231C;
@@ -123,6 +124,7 @@ html.high-contrast {
   --slate-900: #000B1A;
   --amber: #8A5A00;
   --amber-dark: #5C3B00;
+  --control-border: #000000;
   --amber-tint: #FFF3D6;
   --brick: #7A0000;
   --brick-tint: #FFE1E1;
@@ -278,6 +280,11 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .ticker-type { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.2rem; }
 .ticker-meta { color: var(--ink-soft); font-size: 0.9rem; }
 .ticker-card .btn { margin-top: 1.1rem; }
+html.high-contrast .btn-accent { color: #fff; }
+.feed-banner:not(:empty) { background: #FFF4D6; color: #3D2C00; border: 2px solid #8A5A00; border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 1rem; font-size: 0.95rem; }
+html.high-contrast .feed-banner:not(:empty) { background: #000; color: #fff; border-color: #FFD54A; }
+.ticker-live.is-quiet { color: var(--ink-soft); }
+.ticker-live.is-quiet .ticker-dot { background: var(--ink-soft); animation: none; }
 
 .tiles-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; }
 .tile {
@@ -353,7 +360,7 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .modal-sub { color: var(--ink-soft); margin: 0.5rem 0 1.25rem; font-size: 0.95rem; }
 .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; font-weight: 600; font-size: 0.9rem; }
 .field input, .field select {
-  font-weight: 400; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 10px;
+  font-weight: 400; padding: 0.65rem 0.8rem; border: 1px solid var(--control-border); border-radius: 10px;
   background: var(--surface); color: var(--ink);
 }
 .field input:focus, .field select:focus { border-color: var(--slate); }
@@ -385,11 +392,11 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .a11y-row:last-child { margin-bottom: 0; }
 .a11y-row .small { font-weight: 600; }
 .font-step-group { display: flex; gap: 0.3rem; }
-.font-step-group button { width: 2rem; height: 2rem; border: 1px solid var(--border); background: var(--surface); border-radius: 5px; font-weight: 700; }
+.font-step-group button { width: 2rem; height: 2rem; border: 1px solid var(--control-border); background: var(--surface); border-radius: 5px; font-weight: 700; }
 .font-step-group button:hover { background: var(--paper); }
 .switch { position: relative; display: inline-block; width: 2.6rem; height: 1.5rem; flex-shrink: 0; }
 .switch input { opacity: 0; width: 0; height: 0; }
-.switch-track { position: absolute; inset: 0; background: var(--border); border-radius: 999px; transition: background .15s ease; }
+.switch-track { position: absolute; inset: 0; background: var(--control-border); border-radius: 999px; transition: background .15s ease; }
 .switch-track::before {
   content: ""; position: absolute; left: 2px; top: 2px; width: 1.1rem; height: 1.1rem; background: #fff;
   border-radius: 50%; transition: transform .15s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
@@ -424,7 +431,7 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .news-town ul { margin: 0.3rem 0 0.5rem; padding-left: 1.1rem; font-size: 0.92rem; }
 .news-town .links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; font-size: 0.92rem; }
 .filter { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; }
-.filter input, .filter select { padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-weight: 400; min-width: 11rem; }
+.filter input, .filter select { padding: 0.55rem 0.7rem; border: 1px solid var(--control-border); border-radius: 10px; background: var(--surface); font-weight: 400; min-width: 11rem; }
 .result-count { font-size: 0.9rem; color: var(--ink-soft); margin-top: 0.85rem; }
 
 /* ============ Dispatch table ============ */
@@ -481,7 +488,7 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .msg-body { font-size: 0.95rem; }
 .msg-system { background: var(--brick-tint); border-left: 3px solid var(--brick); padding: 0.6rem 0.8rem; border-radius: 4px; font-size: 0.9rem; color: var(--brick); }
 .chat-input-row { display: flex; gap: 0.6rem; padding: 0.9rem; border-top: 1px solid var(--border); }
-.chat-input-row input { flex: 1; padding: 0.65rem 0.8rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.chat-input-row input { flex: 1; padding: 0.65rem 0.8rem; border: 1px solid var(--control-border); border-radius: 6px; background: var(--surface); color: var(--ink); }
 .card-civic { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; box-shadow: var(--shadow-soft); }
 .card-civic h3 { margin-bottom: 0.6rem; }
 .rules-list li { padding-left: 1.3rem; position: relative; color: var(--ink-soft); font-size: 0.9rem; margin-bottom: 0.5rem; }
@@ -509,7 +516,8 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .chyron-track { display: inline-flex; white-space: nowrap; padding: 0.8rem 0; animation: chyron-scroll 34s linear infinite; animation-duration: var(--chyron-duration, 60s); }
 .chyron-item { color: #fff; font-size: 0.9rem; margin-right: 2.75rem; flex-shrink: 0; }
 @keyframes chyron-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.chyron:hover .chyron-track { animation-play-state: paused; }
+.chyron:hover .chyron-track, .chyron.is-paused .chyron-track { animation-play-state: paused; }
+.chyron-pause { background: transparent; color: #fff; border: 0; border-left: 1px solid rgba(255,255,255,0.4); padding: 0 0.9rem; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
 
 /* ============ Lists (real estate / jobs / news) ============ */
 .list-rows { display: flex; flex-direction: column; gap: 0.9rem; }
@@ -541,7 +549,7 @@ button.btn-outline.nav-link:hover, a.btn-outline.nav-link:hover {
 .footer-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
 .footer-links a { color: rgba(255,255,255,0.75); font-size: 0.9rem; text-decoration: none; }
 .footer-links a:hover { color: #fff; }
-.footer-note { font-size: 0.8125rem; color: rgba(255,255,255,0.5); margin-top: 1.5rem; max-width: 70ch; }
+.footer-note { font-size: 0.8125rem; color: rgba(255,255,255,0.72); margin-top: 1.5rem; max-width: 70ch; }
 
 /* ============ November 2026 redesign ============ */
 /* White header on a stone page; colours come from the tokens so high contrast still works. */
@@ -662,7 +670,8 @@ a.tile { line-height: normal; }
           <p class="small muted" id="signup-pitch" style="margin-top:0.75rem;">Sign up today for chat room access and full history of emergency dispatches.</p>
         </div>
         <div class="ticker-card">
-          <div class="ticker-live"><span class="ticker-dot" aria-hidden="true"></span>Live: Delco Emergency Services Activity</div>
+          <div class="ticker-live" id="ticker-live"><span class="ticker-dot" aria-hidden="true"></span><span id="ticker-live-label">Live: Delco Emergency Services Activity</span></div>
+          <div class="feed-banner" role="status"></div>
           <div id="home-ticker">
             <p class="muted small">Loading recent activity&hellip;</p>
           </div>
@@ -756,6 +765,8 @@ a.tile { line-height: normal; }
         <p class="muted prose-measure">Live and recent incident activity from across Delaware County. Sort any column, filter by what matters to you, and open a row to see the full record.</p>
       </div>
 
+      <div class="feed-banner" role="status"></div>
+
       <div class="gate" id="dispatch-gate">
         <div>
           <strong>You're seeing the last 24 hours</strong>
@@ -832,7 +843,7 @@ a.tile { line-height: normal; }
       <div class="chat-layout" id="chat-layout">
         <div class="chat-box">
           <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Chat messages"></div>
-          <p class="field-error" id="chat-error" hidden></p>
+          <p class="field-error" id="chat-error" role="alert" hidden></p>
           <div class="chat-input-row">
             <label for="chat-input" class="visually-hidden">Write a message</label>
             <input type="text" id="chat-input" placeholder="Say something to the room" maxlength="300">
@@ -934,11 +945,12 @@ a.tile { line-height: normal; }
       <div class="news-town" id="news-town" hidden></div>
 
       <ul class="visually-hidden" id="chyron-a11y-list"></ul>
-      <div class="chyron" aria-hidden="true" id="chyron" hidden>
-        <span class="chyron-tag">Scores</span>
-        <div class="chyron-viewport">
+      <div class="chyron" id="chyron" hidden>
+        <span class="chyron-tag" aria-hidden="true">Scores</span>
+        <div class="chyron-viewport" aria-hidden="true">
           <div class="chyron-track" id="chyron-track"></div>
         </div>
+        <button type="button" class="chyron-pause" id="chyron-pause">Pause<span class="visually-hidden"> scrolling scores</span></button>
       </div>
 
       <div class="resource-list" id="news-sources">
@@ -996,18 +1008,18 @@ a.tile { line-height: normal; }
     <div class="a11y-row">
       <span class="small">Text size</span>
       <div class="font-step-group">
-        <button id="a11y-font-dec" aria-label="Decrease text size">A&minus;</button>
+        <button id="a11y-font-dec" aria-label="A&minus;, decrease text size">A&minus;</button>
         <button id="a11y-font-reset" aria-label="Reset text size">A</button>
-        <button id="a11y-font-inc" aria-label="Increase text size">A+</button>
+        <button id="a11y-font-inc" aria-label="A+, increase text size">A+</button>
       </div>
     </div>
     <div class="a11y-row">
-      <span class="small">High contrast</span>
-      <label class="switch"><input type="checkbox" id="a11y-contrast"><span class="switch-track"></span></label>
+      <span class="small" id="a11y-contrast-label">High contrast</span>
+      <label class="switch"><input type="checkbox" id="a11y-contrast" aria-labelledby="a11y-contrast-label"><span class="switch-track"></span></label>
     </div>
     <div class="a11y-row">
-      <span class="small">Underline links</span>
-      <label class="switch"><input type="checkbox" id="a11y-underline"><span class="switch-track"></span></label>
+      <span class="small" id="a11y-underline-label">Underline links</span>
+      <label class="switch"><input type="checkbox" id="a11y-underline" aria-labelledby="a11y-underline-label"><span class="switch-track"></span></label>
     </div>
   </div>
   <button class="a11y-toggle" id="a11y-toggle" aria-expanded="false" aria-controls="a11y-panel" aria-label="Accessibility display options">Aa</button>
@@ -1024,7 +1036,7 @@ a.tile { line-height: normal; }
       <p class="modal-sub">Welcome back.</p>
       <label class="field"><span>Email</span><input type="email" id="login-email" autocomplete="email"></label>
       <label class="field"><span>Password</span><input type="password" id="login-password" autocomplete="current-password"></label>
-      <p class="field-error" id="login-error" hidden></p>
+      <p class="field-error" id="login-error" role="alert" hidden></p>
       <button class="btn btn-primary btn-block" data-action="submit-login">Log in</button>
       <p class="modal-switch">New here? <button class="link-btn" data-action="goto-signup1">Create an account</button></p>
     </div>
@@ -1038,7 +1050,7 @@ a.tile { line-height: normal; }
       <label class="field"><span>Password</span><input type="password" id="signup-password" autocomplete="new-password"></label>
       <label class="field"><span>Confirm password</span><input type="password" id="signup-confirm" autocomplete="new-password"></label>
       <label class="field"><span id="signup-captcha-question">Loading a quick check&hellip;</span><input type="text" id="signup-captcha-answer" inputmode="numeric" autocomplete="off"></label>
-      <p class="field-error" id="signup1-error" hidden></p>
+      <p class="field-error" id="signup1-error" role="alert" hidden></p>
       <button class="btn btn-primary btn-block" data-action="submit-signup1">Create account</button>
       <p class="modal-switch">Already have an account? <button class="link-btn" data-action="goto-login">Log in</button></p>
       <p class="modal-switch">Just want to look around? <button class="link-btn" data-action="guest-continue">Continue as a guest</button></p>
@@ -1048,7 +1060,7 @@ a.tile { line-height: normal; }
       <h2>Your settings</h2>
       <p class="modal-sub">Your town sets the default filter on the dispatch board, on any device where you're signed in.</p>
       <label class="field"><span>My town</span><select id="settings-town"><option value="">No town picked</option></select></label>
-      <p class="field-error" id="settings-error" hidden></p>
+      <p class="field-error" id="settings-error" role="alert" hidden></p>
       <button class="btn btn-primary btn-block" data-action="save-settings">Save</button>
     </div>
 
@@ -1096,6 +1108,7 @@ a.tile { line-height: normal; }
   }
 
   /* ---------- Section navigation ---------- */
+  var baseTitle = '';
   function showSection(id) {
     $all('.page').forEach(function (sec) { sec.hidden = sec.id !== id; });
     if (id === 'dispatch') setTimeout(function () { if (clearAutofilledSearch()) applyDispatchFilters(); }, 400);
@@ -1105,6 +1118,8 @@ a.tile { line-height: normal; }
     setChatPolling(id === 'chat');
     if (window.dsUsage) window.dsUsage.page(id);
     var heading = $('#' + id + ' h1, #' + id + ' h2');
+    if (!baseTitle) baseTitle = document.title;
+    document.title = id === 'home' || !heading ? baseTitle : heading.textContent.trim() + ' · DelcoSpot';
     if (heading) {
       heading.setAttribute('tabindex', '-1');
       heading.focus();
@@ -1164,6 +1179,16 @@ a.tile { line-height: normal; }
         toggle.setAttribute('aria-expanded', 'false');
       }
     });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (!panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); toggle.focus(); }
+      var burger = document.getElementById('nav-burger');
+      if (burger.getAttribute('aria-expanded') === 'true') { closeMobileNav(); burger.focus(); }
+    });
+    document.getElementById('chyron-pause').addEventListener('click', function () {
+      var paused = document.getElementById('chyron').classList.toggle('is-paused');
+      this.innerHTML = (paused ? 'Play' : 'Pause') + '<span class="visually-hidden"> scrolling scores</span>';
+    });
     document.getElementById('a11y-font-dec').addEventListener('click', function () { setFontStep(Math.max(-1, state.a11y.fontStep - 1)); });
     document.getElementById('a11y-font-reset').addEventListener('click', function () { setFontStep(0); });
     document.getElementById('a11y-font-inc').addEventListener('click', function () { setFontStep(Math.min(2, state.a11y.fontStep + 1)); });
@@ -1178,7 +1203,20 @@ a.tile { line-height: normal; }
   }
 
   /* ---------- Modal / auth ---------- */
+  var modalOpener = null;
+
+  // While the window is open, everything behind it is inert, so keyboard and
+  // screen reader users stay inside it.
+  function setBackgroundInert(on) {
+    $all('body > *').forEach(function (el) {
+      if (el.id === 'modal-backdrop' || el.id === 'toast' || el.tagName === 'SCRIPT') return;
+      el.inert = on;
+    });
+  }
+
   function openModal(step) {
+    if (document.getElementById('modal-backdrop').hidden) modalOpener = document.activeElement;
+    setBackgroundInert(true);
     document.getElementById('modal-backdrop').hidden = false;
     document.body.style.overflow = 'hidden';
     setModalStep(step);
@@ -1186,11 +1224,19 @@ a.tile { line-height: normal; }
   function closeModal() {
     document.getElementById('modal-backdrop').hidden = true;
     document.body.style.overflow = '';
+    setBackgroundInert(false);
+    if (modalOpener && modalOpener.isConnected && modalOpener.offsetParent !== null) modalOpener.focus();
+    else { var h = $('.page:not([hidden]) h1, .page:not([hidden]) h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } }
   }
   function setModalStep(step) {
     state.modalStep = step;
     $all('.modal-step').forEach(function (d) { d.hidden = d.dataset.step !== step; });
     var visible = $('.modal-step[data-step="' + step + '"]');
+    var title = visible && visible.querySelector('h2');
+    if (title) {
+      if (!title.id) title.id = 'modal-heading-' + step;
+      document.getElementById('modal-backdrop').setAttribute('aria-labelledby', title.id);
+    }
     if (visible) {
       var f = visible.querySelector('input, button');
       if (f) setTimeout(function () { f.focus(); }, 10);
@@ -1484,6 +1530,7 @@ a.tile { line-height: normal; }
         dispatchIncidents = (data.incidents || []).map(mapIncident);
         dispatchAccessFull = data.access === 'full_history';
         dispatchLoaded = true;
+        showFeedStatus(data.feed);
         populateFilterOptions();
         applyDispatchFilters();
         updateHomeTicker();
@@ -1496,6 +1543,34 @@ a.tile { line-height: normal; }
         }
       });
   }
+
+  // Banner shown while no new calls are arriving, so old calls (or an empty
+  // board) are never mistaken for what is happening now.
+  var feedQuiet = false;
+
+  function showFeedStatus(feed) {
+    feedQuiet = !!(feed && feed.quiet && feed.latest_at);
+    var text = feedQuiet
+      ? 'Dispatch data has not updated since ' + fullTime(Date.parse(feed.latest_at)) +
+        '. The data feed may be interrupted. This does not mean there are no emergencies. In an emergency, call 911.'
+      : '';
+    $all('.feed-banner').forEach(function (el) {
+      if (el.textContent !== text) el.textContent = text; // unchanged text is not re-announced
+    });
+    var live = document.getElementById('ticker-live');
+    if (live) live.classList.toggle('is-quiet', feedQuiet);
+    var label = document.getElementById('ticker-live-label');
+    if (label) label.textContent = (feedQuiet ? 'Last reported: ' : 'Live: ') + 'Delco Emergency Services Activity';
+  }
+
+  // Check now and then; reload the calls only when the feed stops or resumes.
+  setInterval(function () {
+    if (document.hidden || !dispatchLoaded) return;
+    fetch('/api/feed-status', { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (feed) { if (feed && !!feed.quiet !== feedQuiet) loadDispatch(); })
+      .catch(function () {});
+  }, 120000);
 
   function relativeTime(ts) {
     var mins = Math.round((Date.now() - ts) / 60000);
@@ -1865,7 +1940,11 @@ a.tile { line-height: normal; }
 
   function updateHomeTicker() {
     var el = document.getElementById('home-ticker');
-    if (!el || !dispatchIncidents.length) return;
+    if (!el) return;
+    if (!dispatchIncidents.length) {
+      el.innerHTML = '<p class="muted small">No calls to show for the last 24 hours.</p>';
+      return;
+    }
     var recent = dispatchIncidents.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 3);
     el.innerHTML = recent.map(function (inc) {
       return '<div style="padding:0.7rem 0; border-bottom:1px solid var(--border);">' +

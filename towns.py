@@ -24,6 +24,7 @@ from urllib.parse import quote
 from flask import Blueprint, Response, abort
 
 from incidents import classify_service
+from incidents import feed_status, quiet_notice
 from models import Incident, db
 from stats import MIN_COUNT, WINDOW_DAYS, _to_eastern, pretty_type
 
@@ -145,6 +146,7 @@ th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--border)}th{
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}
 .cta{display:inline-block;margin:18px 0 4px;padding:10px 16px;background:var(--green);color:#fff;border-radius:8px;font-weight:600;text-decoration:none}
 .note{font-size:14px;color:var(--soft);margin-top:22px}footer{color:var(--soft);font-size:14px;padding:30px 0 40px}
+.feed-banner{background:#FFF4D6;color:#3D2C00;border:2px solid #8A5A00;border-radius:10px;padding:12px 16px;margin-top:18px}
 ul.towns{columns:2;column-gap:30px;padding-left:18px}@media(max-width:560px){ul.towns{columns:1}h1{font-size:27px}}
 """
 
@@ -152,6 +154,13 @@ ul.towns{columns:2;column-gap:30px;padding-left:18px}@media(max-width:560px){ul.
 def _page(title, description, path, body, indexable=True, current=None, extra_head=""):
     robots = "" if indexable else '<meta name="robots" content="noindex,follow">\n'
     url = f"{SITE}{path}"
+    try:
+        notice = quiet_notice(feed_status())
+    except Exception:  # a database hiccup must not break the page
+        db.session.rollback()
+        notice = ""
+    if notice:
+        body = f'<p class="feed-banner" role="status">{escape(notice)}</p>' + body
     # Header links; the page you are on is left out so it doesn't link to itself.
     from travel import PUBLIC as travel_public
     links = [("/", "Home"), ("/town/", "Towns")] + ([("/travel/", "Travel")] if travel_public else [])

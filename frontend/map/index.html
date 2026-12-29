@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Map · Delaware County in 3D · DelcoSpot</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon.png">
@@ -85,10 +85,13 @@ button { font-family: inherit; }
 .btn-primary { background: var(--amber); color: #2b2210; border-color: transparent; }
 .btn-primary:hover { background: #f5d38c; }
 .btn-primary.running { background: var(--brick); color: #fff; }
-.toggle { display: flex; align-items: center; justify-content: space-between; padding: 7px 2px; font-size: 14px; cursor: pointer; user-select: none; }
+.toggle { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 7px 2px; font-size: 14px; cursor: pointer; user-select: none; }
 .toggle .lbl { display: flex; align-items: center; gap: 9px; }
 .swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
-.toggle input { display: none; }
+.toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.toggle input:focus-visible + .switch { outline: 3px solid var(--amber); outline-offset: 2px; }
+.btn:focus-visible, a:focus-visible, select:focus-visible, input[type=range]:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+#goto { width: 100%; margin-top: 4px; padding: 6px 8px; border-radius: 8px; background: #1c1923; color: #fff; border: 1px solid #8a8494; font: inherit; }
 .switch { width: 34px; height: 20px; border-radius: 999px; background: rgba(255,255,255,.18); position: relative; transition: background .15s; flex-shrink: 0; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .toggle input:checked + .switch { background: var(--moss); }
@@ -159,10 +162,11 @@ button { font-family: inherit; }
   #caption { bottom: auto; top: 86px; }
   .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group, .maplibregl-ctrl-scale { display: none; }
 }
+#feed-banner:not(:empty){position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:12px;width:min(560px,calc(100% - 24px));background:#FFF4D6;color:#3D2C00;border:2px solid #8A5A00;border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.4}
 </style>
 </head>
 <body>
-<div id="map" aria-label="3D map of Delaware County, Pennsylvania"></div>
+<div id="map" role="region" aria-label="3D map of Delaware County, Pennsylvania"></div>
 
 <div id="loader">
   <div class="ring"></div>
@@ -183,6 +187,9 @@ button { font-family: inherit; }
   </div>
   <button class="btn" id="panel-toggle">Layers &amp; settings</button>
   <div class="collapsible">
+    <h2><label for="goto">Go to a town</label></h2>
+    <select id="goto"><option value="">Choose a town</option></select>
+    <p class="hint"><a href="/#dispatch" style="color:inherit">See these incidents as a list</a></p>
     <h2>Layers</h2>
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:#fff;border:2px solid var(--amber)"></span>Municipality borders</span><input type="checkbox" id="t-borders" checked><span class="switch"></span></label>
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:#d9c7a8"></span>3D buildings</span><input type="checkbox" id="t-buildings" checked><span class="switch"></span></label>
@@ -191,13 +198,14 @@ button { font-family: inherit; }
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:var(--moss);border-radius:50%"></span>Landmarks &amp; venues</span><input type="checkbox" id="t-landmarks" checked><span class="switch"></span></label>
     <label class="toggle"><span class="lbl"><span class="swatch" style="background:rgba(255,255,255,.7)"></span>Street &amp; place names</span><input type="checkbox" id="t-labels" checked><span class="switch"></span></label>
     <h2>Terrain height</h2>
-    <div class="slider-row"><span>1×</span><input type="range" id="exag" min="1" max="5" step="0.5" value="2.5"><span id="exag-val">2.5×</span></div>
+    <div class="slider-row"><span>1×</span><input type="range" id="exag" aria-label="Terrain height" min="1" max="5" step="0.5" value="2.5"><span id="exag-val">2.5×</span></div>
     <label class="toggle"><span class="lbl">Flatten when zoomed in</span><input type="checkbox" id="t-autoflat" checked><span class="switch"></span></label>
     <div class="hint" id="exag-now"></div>
     <div id="status"><span class="dot" id="status-dot"></span><span id="status-text">Loading…</span></div>
   </div>
 </div>
 
+<div id="feed-banner" role="status"></div>
 <div id="caption" class="glass" aria-live="polite">
   <div class="step" id="cap-step"></div>
   <h3 id="cap-title"></h3>
@@ -557,13 +565,17 @@ function addBoundaries(result) {
     pop.getElement().querySelector('[data-fly]').addEventListener('click', () => { pop.remove(); flyToMuni(m); });
   });
 
+  const goto = $('goto');
+  munis.slice().sort((a, b) => a.name.localeCompare(b.name)).forEach(m => goto.add(new Option(m.name, m.id)));
+  goto.addEventListener('change', () => { const m = munis.find(x => String(x.id) === goto.value); if (m) flyToMuni(m); });
+
   placeVenues(); // venues need municipality centroids
 }
 
 function flyToMuni(m) {
   stopTour();
   const cam = map.cameraForBounds(m.bounds, { padding: 80 });
-  map.flyTo({ ...cam, zoom: Math.min((cam && cam.zoom) || 13, 15), pitch: 62, bearing: map.getBearing(), duration: 2800, essential: true });
+  map.flyTo({ ...cam, zoom: Math.min((cam && cam.zoom) || 13, 15), pitch: 62, bearing: map.getBearing(), duration: 2800 });
 }
 
 // ------------------------------------------------------------------
@@ -726,7 +738,12 @@ async function loadIncidents() {
     incidents = data.incidents || [];
     renderIncidents();
     const mapped = incidents.filter(i => i.latitude && i.longitude).length;
-    setStatus(`Live: ${mapped} mapped incident${mapped === 1 ? '' : 's'} ${data.access === 'full_history' ? '(latest 500)' : 'in the last 24 hours'}. Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`, false);
+    const quiet = data.feed && data.feed.quiet && data.feed.latest_at;
+    if (quiet) {
+      const since = new Date(data.feed.latest_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+      $('feed-banner').textContent = `Dispatch data has not updated since ${since}. The data feed may be interrupted. This does not mean there are no emergencies. In an emergency, call 911.`;
+    } else { $('feed-banner').textContent = ''; }
+    setStatus(`${quiet ? 'Not updating' : 'Live'}: ${mapped} mapped incident${mapped === 1 ? '' : 's'} ${data.access === 'full_history' ? '(latest 500)' : 'in the last 24 hours'}. Checked ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`, !!quiet);
   } catch (e) {
     setStatus('Live dispatch feed is unavailable right now.', true);
   }
@@ -791,8 +808,9 @@ function stopTour() {
 // UI wiring
 // ------------------------------------------------------------------
 $('tour-btn').addEventListener('click', () => tourRunning ? stopTour() : startTour());
-$('home-btn').addEventListener('click', () => { stopTour(); map.flyTo({ ...homeCamera(), duration: 3000, essential: true }); });
-$('panel-toggle').addEventListener('click', () => $('panel').classList.toggle('collapsed'));
+$('home-btn').addEventListener('click', () => { stopTour(); map.flyTo({ ...homeCamera(), duration: 3000 }); });
+$('panel-toggle').setAttribute('aria-expanded', 'false');
+$('panel-toggle').addEventListener('click', () => $('panel-toggle').setAttribute('aria-expanded', String(!$('panel').classList.toggle('collapsed'))));
 
 function setVis(ids, on) { ids.forEach(id => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none')); }
 $('t-borders').addEventListener('change', e => setVis(['muni-fill', 'muni-line', 'county-glow', 'county-line', 'muni-labels'], e.target.checked));

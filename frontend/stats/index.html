@@ -61,6 +61,10 @@
   .row.unreported { color:var(--soft); margin-top:6px; padding-top:8px; border-top:1px dashed #DDD8CC; }
   #status { color:var(--soft); padding:40px 0; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  #feed-banner:not(:empty) { background:#FFF4D6; color:#3D2C00; border:2px solid #8A5A00; border-radius:10px; padding:12px 16px; margin-bottom:18px; }
+  summary { cursor:pointer; margin-top:10px; font-weight:600; color:var(--green); }
+  table.data { border-collapse:collapse; margin-top:8px; font-size:14px; }
+  table.data th, table.data td { text-align:left; padding:3px 16px 3px 0; border-bottom:1px solid var(--border); }
   footer { color:var(--soft); font-size:14px; padding:30px 0 40px; }
   @media (max-width:560px) { h1 { font-size:28px; } .row { grid-template-columns:100px 1fr 38px; } }
 </style>
@@ -76,6 +80,8 @@
 <main class="wrap">
   <h1>Dispatch statistics</h1>
   <p class="lede">Counts of emergency calls across Delaware County, from the public dispatch feed. These are totals only: no addresses, unit numbers or call details are shown. Groups with fewer than 5 calls are hidden.</p>
+
+  <div id="feed-banner" role="status"></div>
 
   <div id="status" role="status">Loading statistics…</div>
 
@@ -104,13 +110,15 @@
 
     <section class="card" aria-labelledby="h-hour" style="margin-bottom:18px;">
       <h2 id="h-hour">Calls by hour of day (Eastern, 30 days)</h2>
-      <div class="hours" id="hours" role="img" aria-label="Column chart of calls by hour of day"></div>
-      <div class="hlabels"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>
+      <div class="hours" id="hours" aria-hidden="true"></div>
+      <div class="hlabels" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>
+      <details><summary>Show these figures as a table</summary><table class="data" id="hours-table"></table></details>
     </section>
 
     <section class="card" aria-labelledby="h-daily" style="margin-bottom:18px;">
       <h2 id="h-daily">Calls per day (last 30 days)</h2>
-      <div class="days" id="days" role="img" aria-label="Column chart of calls per day"></div>
+      <div class="days" id="days" aria-hidden="true"></div>
+      <details><summary>Show these figures as a table</summary><table class="data" id="days-table"></table></details>
     </section>
 
     <div class="grid">
@@ -140,6 +148,10 @@
              '<span class="num">' + i.count.toLocaleString() + '</span></div>';
     }).join('');
   }
+  function table(el, caption, head, values, labelFor) {
+    el.innerHTML = '<caption class="sr">' + caption + '</caption><thead><tr><th scope="col">' + head + '</th><th scope="col">Calls</th></tr></thead><tbody>' +
+      values.map(function (v) { return '<tr><th scope="row">' + esc(labelFor(v)) + '</th><td>' + v.count.toLocaleString() + '</td></tr>'; }).join('') + '</tbody>';
+  }
   function columns(el, values, labelFor) {
     var max = Math.max.apply(null, values.map(function (v) { return v.count; })) || 1;
     el.innerHTML = values.map(function (v) {
@@ -154,6 +166,12 @@
   function serviceColor(name) {
     return { Fire: 'var(--fire)', EMS: 'var(--ems)' }[name] || 'var(--other)';
   }
+  fetch('/api/feed-status').then(function (r) { return r.json(); }).then(function (f) {
+    if (!f.quiet) return;
+    document.getElementById('feed-banner').textContent = 'Dispatch data has not updated since ' +
+      new Date(f.latest_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) +
+      '. The data feed may be interrupted, so recent counts are lower than actual.';
+  }).catch(function () {});
   fetch('/api/stats/dispatch').then(function (r) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
@@ -189,10 +207,13 @@
       document.getElementById('town').appendChild(note);
     }
     bars(document.getElementById('types'), d.by_incident_type);
-    columns(document.getElementById('hours'), d.by_hour_eastern, function (v) {
+    function hourLabel(v) {
       var h = v.hour % 12 === 0 ? 12 : v.hour % 12;
       return h + (v.hour < 12 ? ' AM' : ' PM');
-    });
+    }
+    columns(document.getElementById('hours'), d.by_hour_eastern, hourLabel);
+    table(document.getElementById('hours-table'), 'Calls by hour of day', 'Hour', d.by_hour_eastern, hourLabel);
+    table(document.getElementById('days-table'), 'Calls per day', 'Date', d.daily, function (v) { return v.date; });
     columns(document.getElementById('days'), d.daily.map(function (x) { return { count: x.count, date: x.date }; }), function (v) { return v.date; });
     document.getElementById('stamp').textContent = new Date(d.generated_at).toLocaleString();
     document.getElementById('status').hidden = true;

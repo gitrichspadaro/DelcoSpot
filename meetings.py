@@ -233,6 +233,7 @@ EXTRA_CSS = """<style>
 .exp{font-size:12px;color:var(--soft);border:1px solid var(--border);border-radius:99px;padding:0 6px;margin-left:4px;white-space:nowrap}
 .mine{background:var(--surface);border:1px solid var(--green);border-radius:10px;padding:4px 18px 12px;margin:18px 0}.mine h2{margin:12px 0 6px}.mine ul{margin:6px 0;padding-left:18px}.mt table td:first-child{width:55%}.jump{columns:3;column-gap:24px;padding-left:18px;font-size:15px}
 @media(max-width:640px){.jump{columns:2}}
+@media(max-width:480px){table{table-layout:fixed}th,td{padding:8px 6px;overflow-wrap:anywhere;font-size:14px}}
 </style>"""
 
 
